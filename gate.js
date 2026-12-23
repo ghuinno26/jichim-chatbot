@@ -2,16 +2,17 @@
    원문(docs.enc)은 잠근 채로 올려 두고, 여는 열쇠는 팀 암호로 여는 저장 공간에만 둔다.
    업무 노트나 집행 현황판의 팀 암호로 들어가며, 그 기기에서 이미 들어가 있으면 다시 묻지 않는다. */
 (() => {
-  const FS = 'https://firestore.googleapis.com/v1/projects/review-note-ce4bc/databases/(default)/documents/rooms/', API = '?key=AIzaSyBT-sJQI5HzPQUTqQe2E04A3dup10B3CMI';
+  // 업무 노트·집행 현황판과 같은 저장 공간. 접근 제한은 저장 공간의 보안 규칙이 맡는다. 암호를 확인할 때만 불러온다.
+  const LIB = 'https://www.gstatic.com/firebasejs/10.12.2/', CFG = { apiKey: 'AIzaSyBT-sJQI5HzPQUTqQe2E04A3dup10B3CMI', projectId: 'review-note-ce4bc', appId: '1:1044717602590:web:454950ca6b471f77252b0f' };
+  let store; const fire = () => store = store || Promise.all([import(LIB + 'firebase-app.js'), import(LIB + 'firebase-firestore.js')]).then(([a, f]) => ({ f, db: f.getFirestore(a.initializeApp(CFG)) })).catch(e => { store = null; throw e; });
+  const soon = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('slow')), ms))]);
   const SPACES = [['업무 노트', 'review-note|', 'reviewnote-team'], ['집행 현황판', 'jiphaeng-board|', 'jiphaeng-board-team']], MINE = 'jichim-key';
   const $ = i => document.getElementById(i), get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
   const bytes = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
   const okKey = k => /^[\w-]{43}$/.test(k || ''), okCode = c => /^[0-9a-f]{64}$/.test(c || '');
   async function codeOf(salt, pass) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + pass.normalize('NFKC'))); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
-  // 저장 공간이 잠깐 붐비거나 하루 무료 사용량에 걸리면(429) 조금 쉬었다가 다시 묻는다
-  async function call(url, opt) { for (let i = 0; ; i++) { const r = await fetch(url, opt); if (r.status !== 429) return r; if (i === 3) throw new Error('quota'); await new Promise(d => setTimeout(d, 500 + 700 * i)); } }
-  async function read(code, name) { const r = await call(FS + code + '/meta/' + name + API, { cache: 'no-store' }); if (r.status === 404) return null; if (!r.ok) throw new Error('read ' + r.status); return (await r.json()).fields || {}; }
-  async function keep(code, key) { const r = await call(FS + code + '/meta/jichim' + API, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ fields: { key: { stringValue: key }, at: { stringValue: new Date().toISOString() } } }) }); if (!r.ok) throw Object.assign(new Error('write'), { status: r.status }); }
+  async function read(code, name) { const { f, db } = await soon(fire(), 12000), r = await soon(f.getDocFromServer(f.doc(db, 'rooms', code, 'meta', name)), 12000); return r.exists() ? r.data() : null; }
+  async function keep(code, key) { const { f, db } = await fire(); try { await soon(f.setDoc(f.doc(db, 'rooms', code, 'meta', 'jichim'), { key, at: new Date().toISOString() }), 12000); } catch (e) { throw Object.assign(new Error('write'), { status: e.code || e.message }); } }
   let file;
   async function open(key) { // 열쇠가 맞지 않으면 null
     file = file || fetch('docs.enc?v=1').then(r => { if (!r.ok) throw new Error('file'); return r.arrayBuffer(); }); let b; try { b = new Uint8Array(await file); } catch (e) { file = null; throw e; }
@@ -21,7 +22,7 @@
   const m = location.hash.match(/^#k=([\w-]{43})$/), first = m && m[1]; if (location.hash) history.replaceState(null, '', location.pathname + location.search);
   async function enter(codes) { // 아는 저장 공간에서 열쇠를 찾는다
     const live = []; let key = null;
-    for (const c of codes) { const info = await read(c, 'info'); if (!info) continue; live.push(c); const f = await read(c, 'jichim'); if (f && f.key && okKey(f.key.stringValue)) key = key || f.key.stringValue; }
+    for (const c of codes) { const info = await read(c, 'info'); if (!info) continue; live.push(c); const f = await read(c, 'jichim'); if (f && okKey(f.key)) key = key || f.key; }
     if (!live.length) return { why: 'pass' };
     if (first) { const d = await open(first); if (!d) return { why: 'link' }; for (const c of live) await keep(c, first); set(MINE, first); return { docs: d }; }
     if (!key) return { why: 'none' };
@@ -30,7 +31,7 @@
   const known = () => SPACES.map(s => get(s[2])).filter(okCode);
   const WHY = {
     pass: '암호가 맞지 않습니다. 업무 노트나 집행 현황판에서 쓰는 팀 암호를 넣어 주세요.', none: '암호는 맞지만 지침 챗봇이 아직 이 암호에 연결되지 않았습니다. 업무 노트와 집행 현황판 가운데 다른 쪽 암호를 넣어 보세요.',
-    link: '이 링크의 열쇠로는 원문이 열리지 않습니다. 받은 링크를 다시 확인해 주세요.', old: '원문이 새로 바뀌어 다시 연결해야 합니다. 혁신사업단 사업관리팀에 알려 주세요.', net: '연결하지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.', quota: '지금은 저장 공간의 하루 무료 사용량이 차서 암호를 확인하지 못했습니다. 잠시 뒤 다시 눌러 주세요. 오후 5시가 지나면 풀립니다.', write: '암호는 맞지만 저장 공간에 연결 정보를 넣지 못했습니다. 이 화면을 Claude에게 보여 주세요.'
+    link: '이 링크의 열쇠로는 원문이 열리지 않습니다. 받은 링크를 다시 확인해 주세요.', old: '원문이 새로 바뀌어 다시 연결해야 합니다. 혁신사업단 사업관리팀에 알려 주세요.', net: '연결하지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.', quota: '지금 저장 공간의 사용량이 차서 암호를 확인하지 못했습니다. 잠시 뒤 다시 눌러 주세요.', write: '암호는 맞지만 저장 공간에 연결 정보를 넣지 못했습니다. 이 화면을 Claude에게 보여 주세요.'
   };
   const show = b => { $('gate').hidden = !b; document.querySelector('.app').hidden = b; };
   window.loadDocs = async () => {
@@ -44,7 +45,7 @@
         if (p.length < 4) { err('팀 암호는 4자 이상입니다.'); return; }
         err(''); $('gateB').disabled = true; $('gateB').textContent = '확인 중';
         try { const codes = await Promise.all(SPACES.map(s => codeOf(s[1], p))), r = await enter([...new Set([...codes, ...(first ? known() : [])])]); if (r.docs) { $('pass').value = ''; show(false); done(r.docs); return; } err(WHY[r.why]); }
-        catch (x) { err(x.message === 'write' ? WHY.write + ' (' + x.status + ')' : x.message === 'quota' ? WHY.quota : WHY.net); }
+        catch (x) { err(x.message === 'write' ? WHY.write + ' (' + x.status + ')' : x.code === 'resource-exhausted' ? WHY.quota : WHY.net); }
         finally { $('gateB').disabled = false; $('gateB').textContent = '들어가기'; }
       };
       $('passS').onchange = () => { $('pass').type = $('passS').checked ? 'text' : 'password'; };
