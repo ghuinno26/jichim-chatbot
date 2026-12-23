@@ -1,11 +1,11 @@
 /* 지침 챗봇 — 무료 AI 답변(Cloudflare Workers AI, Gemma 4). 질문과 함께 찾아 둔 원문만 보내고, 답은 이 기기에만 남는다.
-   ON이 false이면 원문 찾기만 되고, 주소 끝에 ?ai=1을 붙인 화면에서만 AI 답변을 시험할 수 있다. */
+   시험 중. ON을 false로 바꾸면 원문 찾기만 되고, 그때는 주소 끝에 ?ai=1을 붙여야 AI 답변이 나온다. */
 (() => {
-  const ON = false, RELAY = 'https://jichim-ai.ghuinno26.workers.dev/';
+  const ON = true, RELAY = 'https://jichim-ai.ghuinno26.workers.dev/';
   const on = window.AION = !!RELAY && (ON || /[?&]ai=1\b/.test(location.search)); if (!on) return;
   const $ = i => document.getElementById(i), T = (q, t) => { document.querySelector(q).textContent = t; };
-  T('.top p', '재단 가이드라인과 우리 대학 지침에서 찾아 답합니다'); T('#hello h2', '사업비를 무엇에 쓰려는지 물어보세요'); T('#hello>p', '되는지, 얼마까지인지, 어떤 서류가 필요한지 원문 쪽수와 함께 답합니다.');
-  T('#go', '묻기'); $('find').hidden = false; T('.tiny', '무료 AI(Gemma)가 쓴 초안이라 틀릴 수 있습니다. 결재·집행 전에 쪽수를 눌러 원문을 확인하고, 이름·계좌번호 같은 개인정보는 적지 마세요.');
+  T('.top p', 'AI 답변 시험 중 · 재단 가이드라인과 우리 대학 지침에서 찾아 답합니다'); T('#hello h2', '사업비를 무엇에 쓰려는지 물어보세요'); T('#hello>p', '되는지, 얼마까지인지, 어떤 서류가 필요한지 원문 쪽수와 함께 답합니다.');
+  T('#go', '묻기'); $('find').hidden = false; T('.tiny', '시험 중인 무료 AI(Gemma)의 초안이라 틀릴 수 있습니다. 결재·집행 전에 쪽수를 눌러 원문을 확인하고, 이름·계좌번호 같은 개인정보는 적지 마세요.');
   const hex = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(x => x.toString(16).padStart(2, '0')).join('');
   const bad = (code, text) => Object.assign(new Error(code), { code, text });
   // 앱이 만든 묶음을 규칙(system)과 번갈아 오가는 대화로 바꾼다

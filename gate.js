@@ -15,7 +15,7 @@
   async function keep(code, key) { const { f, db } = await fire(); try { await soon(f.setDoc(f.doc(db, 'rooms', code, 'meta', 'jichim'), { key, at: new Date().toISOString() }), 12000); } catch (e) { throw Object.assign(new Error('write'), { status: e.code || e.message }); } }
   let file;
   async function open(key) { // 열쇠가 맞지 않으면 null
-    file = file || fetch('docs.enc?v=1').then(r => { if (!r.ok) throw new Error('file'); return r.arrayBuffer(); }); let b; try { b = new Uint8Array(await file); } catch (e) { file = null; throw e; }
+    file = file || fetch('docs.enc?v=2').then(r => { if (!r.ok) throw new Error('file'); return r.arrayBuffer(); }); let b; try { b = new Uint8Array(await file); } catch (e) { file = null; throw e; }
     try { const k = await crypto.subtle.importKey('raw', bytes(key), 'AES-GCM', false, ['decrypt']); return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, k, b.slice(12)))); } catch (e) { return null; }
   }
   // 처음 한 번, 주소 끝에 열쇠가 붙은 링크로 열면 팀 암호 확인 뒤 저장 공간에 열쇠를 넣는다
