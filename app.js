@@ -11,7 +11,7 @@ const EX = [ // [주제, 색, 질문]
   ['이월', 'stick', '남은 사업비를 내년으로 이월할 수 있나요?']
 ];
 const NAME = { G: '가이드라인', J: '지침' };
-const LONG = { G: '재단 가이드라인(2026.4.)', J: '우리 대학 지침(2025.11.)' }, DOC = { G: ['재단 가이드라인', '2026.4. · 52쪽'], J: ['우리 대학 지침', '2025.11. · 80쪽'] };
+const LONG = { G: '재단 가이드라인(2026.4.)', J: '우리 대학 지침(2025.11.)' }, DOC = { G: ['재단 가이드라인', '2026.4. · 52쪽'], J: ['우리 대학 지침', '2025.11. · 80쪽'], F: ['서식', '우리 대학 지침 46~77쪽'] };
 let S = null, DOCS = [], sample = null, tools = false, busy = null, turns = [], gen = 0;
 
 // ---------- 답변 규칙 ----------
@@ -110,15 +110,14 @@ function body(d) {
   flush(); return t;
 }
 function tag(d, short) { const t = el('span', 'tag', short ? d.p + '쪽' : label(d)); t.dataset.k = d.d; return t; }
-function card(d) { const s = el('section', 'src'); s.append(tag(d), el('h3', '', d.t.replace(/·/g, '\u2060·')), el('p', 'p', d.path), body(d)); return s; }
+function card(d) { const s = el('section', 'src'); s.append(tag(d), el('h3', '', d.t.replace(/·/g, '\u2060·')), el('p', 'p', d.path), body(d)); attach(d, s); return s; }
 let back = null, view = 'chat';
-function show(ds, title) {
-  if (!ds.length) return;
+function panel(k, title, nodes) { // 옆(좁은 화면에서는 아래)에 여는 서류철
   if ($('box').hidden) back = document.activeElement;
-  $('sideT').textContent = title; $('sideB').replaceChildren(...ds.map(card));
-  $('box').dataset.k = ds.every(d => d.d === ds[0].d) ? ds[0].d : 'mix';
+  $('sideT').textContent = title; $('sideB').replaceChildren(...nodes); $('box').dataset.k = k;
   $('box').hidden = false; notes(); $('side').classList.add('open'); $('sideB').scrollTop = 0; $('close').focus({ preventScroll: true });
 }
+function show(ds, title) { if (ds.length) panel(ds.every(d => d.d === ds[0].d) ? ds[0].d : 'mix', title, ds.map(card)); }
 function unmark() { document.querySelectorAll('.cite.on,.rows button.on').forEach(c => c.classList.remove('on')); }
 function hide() { $('box').hidden = true; notes(); $('side').classList.remove('open'); unmark(); if (back && back.isConnected) back.focus({ preventScroll: true }); }
 // 넓은 화면에서는 읽는 법 쪽지를 옆에, 좁은 화면에서는 첫 화면 안에 붙인다
@@ -127,11 +126,11 @@ function place() { if (wide.matches) $('side').prepend($('legend')); else $('hel
 function notes() { const o = !$('box').hidden; if (!AION) { $('legend').hidden = true; $('hint').hidden = o; return; } $('legend').hidden = wide.matches && (o || view !== 'chat'); $('hint').hidden = o || view === 'chat'; }
 
 // ---------- 서류철 탭 ----------
-const TABS = ['chat', 'G', 'J'], at = {};
+const TABS = ['chat', 'G', 'J', 'F'], at = {};
 function row(d, on, short) { const li = el('li'), b = el('button'); b.type = 'button'; b.dataset.k = d.d; b.append(el('span', '', d.t), tag(d, short)); b.onclick = () => { unmark(); b.classList.add('on'); show([d], on); }; li.append(b); return li; }
 const has = (d, q) => !q || (d.t + d.path + d.x).replace(/\s+/g, '').toLowerCase().includes(q);
 function toc() {
-  if (!S || view === 'chat') return; const v = $('docQ').value, q = v.replace(/\s+/g, '').toLowerCase(), out = []; let path = null, ul = null;
+  if (view === 'F') return formToc(); if (!S || view === 'chat') return; const v = $('docQ').value, q = v.replace(/\s+/g, '').toLowerCase(), out = []; let path = null, ul = null;
   for (const d of DOCS) { if (d.d !== view || !has(d, q)) continue;
     if (d.path !== path) { path = d.path; ul = el('ul', 'rows'); out.push(el('h3', '', path), ul); }
     ul.append(row(d, DOC[view][0], true)); }
@@ -142,11 +141,11 @@ function toc() {
 function go(k) {
   if (view !== 'chat') at[view] = [$('docQ').value, $('toc').scrollTop]; else at.chat = $('main').scrollTop;
   view = k; TABS.forEach(i => { const t = $('t-' + i), on = i === k; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; });
-  $('folder').dataset.k = k; $('folder').classList.toggle('t0', k === 'chat'); $('chat').hidden = k !== 'chat'; $('doc').hidden = k === 'chat'; notes();
+  $('folder').dataset.k = k; $('folder').classList.toggle('t0', k === 'chat'); $('chat').hidden = k !== 'chat'; $('doc').hidden = k === 'chat'; notes(); $('hint').firstElementChild.textContent = k === 'F' ? '서식 이름을 누르면 미리 볼 수 있습니다' : '항목을 누르면 원문이 여기에 열립니다'; $('hint').lastElementChild.textContent = k === 'F' ? '내려받은 파일은 한글에서 바로 고쳐 쓸 수 있습니다.' : '제목에 없는 낱말도 ‘이 문서에서 찾기’로 찾을 수 있습니다.'; $('docQ').placeholder = k === 'F' ? '서식 찾기' : '이 문서에서 찾기';
   if (k === 'chat') { $('main').scrollTop = at.chat || 0; return; }
   $('doc').setAttribute('aria-labelledby', 't-' + k); $('docT').replaceChildren(DOC[k][0], el('small', '', DOC[k][1])); const o = at[k] || ['', 0]; $('docQ').value = o[0]; toc(); $('toc').scrollTop = o[1];
 }
-TABS.forEach((k, i) => { $('t-' + k).onclick = () => go(k); $('t-' + k).onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { const n = TABS[(i + d + 3) % 3]; go(n); $('t-' + n).focus(); } }; });
+TABS.forEach((k, i) => { $('t-' + k).onclick = () => go(k); $('t-' + k).onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { const n = TABS[(i + d + 4) % 4]; go(n); $('t-' + n).focus(); } }; });
 wide.addEventListener('change', place); place();
 $('docQ').oninput = () => { toc(); $('toc').scrollTop = 0; };
 $('close').onclick = $('veil').onclick = hide;
@@ -156,6 +155,37 @@ document.addEventListener('click', e => {
   unmark(); c.classList.add('on');
   const d = S.byId.get(c.dataset.id); show([d], DOC[d.d][0]);
 });
+
+// ---------- 서식 내려받기 ----------
+// 서식 파일(f/*.enc)도 원문처럼 잠가 두고, 누를 때 이 기기에서 풀어 준다.
+let FORMS = [];
+const got = new Map(), take = p => { if (!got.has(p)) got.set(p, unlock(p).catch(e => { got.delete(p); throw e; })); return got.get(p); };
+const listed = () => take('f/list.enc').then(b => { FORMS = JSON.parse(new TextDecoder().decode(b)); return FORMS; });
+function dl(text, path, name, type) { // 내려받기 단추
+  const b = el('button', 'btn dl', text); b.type = 'button'; b.setAttribute('aria-label', name + ' 내려받기');
+  b.onclick = async () => { b.disabled = true; b.textContent = '받는 중'; let ok = true;
+    try { const u = URL.createObjectURL(new Blob([await take(path)], { type })), a = el('a'); a.href = u; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); } catch (e) { ok = false; }
+    b.disabled = false; b.textContent = ok ? '받았습니다' : '받지 못했습니다'; setTimeout(() => b.textContent = text, 2000); };
+  return b;
+}
+const HWP = 'application/x-hwp', one = f => dl('내려받기', 'f/' + f.no + '.enc', f.file, HWP), label2 = f => '서식 ' + f.no + '호';
+function preview(f) {
+  const s = el('section', 'src'), t = el('span', 'tag', '지침 ' + f.page + '쪽'), r = el('div', 'dlrow'); t.dataset.k = 'F'; r.append(one(f)); s.append(t, el('h3', '', f.name), el('p', 'p', label2(f) + ' · 한글 파일(hwp)'), r);
+  for (const p of f.pics) { const i = el('img', 'pv'); i.alt = f.name + ' 미리보기 (지침 ' + p + '쪽)'; i.width = 910; i.height = 1287; s.append(i); take('f/p' + p + '.enc').then(b => { const u = URL.createObjectURL(new Blob([b], { type: 'image/webp' })); i.onload = () => URL.revokeObjectURL(u); i.src = u; }).catch(() => i.replaceWith(el('p', 'note bad', '미리보기를 불러오지 못했습니다.'))); }
+  panel('F', '서식', [s]);
+}
+function formRows(list) { return list.map(f => { const li = el('li', 'fr'), b = el('button'), n = el('span'); b.type = 'button'; n.append(el('b', '', label2(f)), ' ' + f.name); b.append(n); b.onclick = () => { unmark(); b.classList.add('on'); preview(f); }; li.append(b, one(f)); return li; }); }
+async function formToc() {
+  let L; try { L = FORMS.length ? FORMS : await listed(); } catch (e) { if (view === 'F') $('toc').replaceChildren(el('p', 'note bad', '서식 목록을 불러오지 못했습니다. 새로고침해 주세요.')); return; }
+  if (view !== 'F') return; const q = $('docQ').value.replace(/\s+/g, '').toLowerCase(), hit = L.filter(f => !q || ('서식' + f.no + '호' + f.name + f.text).replace(/\s+/g, '').toLowerCase().includes(q));
+  if (!hit.length) { $('toc').replaceChildren(el('p', 'note', '그 낱말이 든 서식이 없습니다. 짧은 낱말로 바꿔 찾아 보세요.')); return; }
+  const out = [], box = (t, l) => { if (!l.length) return; const u = el('ul', 'rows'); u.append(...formRows(l)); out.push(el('h3', '', t), u); };
+  if (!q) { const r = el('div', 'dlrow all'); r.append(dl('26개 한 번에 받기', 'f/all.enc', '혁신지원사업 서식 26종.zip', 'application/zip')); out.push(r); }
+  box('작성해서 쓰는 서식', hit.filter(f => +f.no.slice(0, 2) < 17 || /^1[89]/.test(f.no))); box('보고 따라 쓰는 예시 (인쇄물, 전자결재 화면)', hit.filter(f => f.no === '17' || +f.no.slice(0, 2) > 19));
+  $('toc').replaceChildren(...out);
+}
+// 원문 옆 패널에도 그 서식의 내려받기를 붙인다
+async function attach(d, s) { if (d.d !== 'J' || !/서식 \d/.test(d.t)) return; try { const l = (FORMS.length ? FORMS : await listed()).filter(f => f.rec === d.id); if (!l.length) return; const u = el('ul', 'rows mini'); u.append(...formRows(l)); s.querySelector('.p').after(u); } catch (e) {} }
 
 // ---------- 대화 ----------
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(turns.slice(-30).map(({ el, ...t }) => t))); } catch (e) {} };

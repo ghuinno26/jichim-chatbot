@@ -39,7 +39,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;backgroun
 .tab{flex:none;height:40px;margin-top:6px;padding:0 16px;border-radius:14px 14px 0 0;background:color-mix(in srgb,var(--tb) 52%,var(--bg));color:var(--tk);font-size:15px;font-weight:500;white-space:nowrap;display:flex;align-items:center;gap:7px;transition:background .15s}
 .tab:hover{background:color-mix(in srgb,var(--tb) 78%,var(--bg))}.tab[aria-selected=true]{height:46px;margin-top:0;background:var(--tb);font-weight:700}.tab:focus-visible{outline-offset:-4px;border-radius:14px 14px 0 0}
 .tab small{font-size:13px;font-weight:500}
-[data-k=chat]{--tb:var(--chat);--tk:var(--chat-k)}[data-k=G]{--tb:var(--G);--tk:var(--G-k)}[data-k=J]{--tb:var(--J);--tk:var(--J-k)}[data-k=mix]{--tb:var(--mix);--tk:var(--mix-k)}
+[data-k=chat]{--tb:var(--chat);--tk:var(--chat-k)}[data-k=G]{--tb:var(--G);--tk:var(--G-k)}[data-k=J]{--tb:var(--J);--tk:var(--J-k)}[data-k=mix]{--tb:var(--mix);--tk:var(--mix-k)}[data-k=F]{--tb:var(--pink);--tk:var(--pink-k)}
 /* 색 서류철 안에 흰 종이 한 장, 그 뒤로 겹친 종이 두 장 */
 .folder{position:relative;isolation:isolate;min-height:0;display:flex;background:var(--tb);border-radius:24px;padding:10px 10px 28px;transition:background .15s}
 .folder.t0{border-top-left-radius:6px}
@@ -71,6 +71,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;backgroun
     <button class="tab" role="tab" data-k="chat" id="t-chat" aria-controls="chat" aria-selected="true" type="button">대화</button>
     <button class="tab" role="tab" data-k="G" id="t-G" aria-controls="doc" aria-selected="false" tabindex="-1" type="button">재단 가이드라인 <small>2026.4.</small></button>
     <button class="tab" role="tab" data-k="J" id="t-J" aria-controls="doc" aria-selected="false" tabindex="-1" type="button">우리 대학 지침 <small>2025.11.</small></button>
+    <button class="tab" role="tab" data-k="F" id="t-F" aria-controls="doc" aria-selected="false" tabindex="-1" type="button">서식 <small>26개</small></button>
   </div>
   <div class="folder t0" id="folder" data-k="chat"><div class="inner">
 
@@ -128,6 +129,11 @@ textarea:focus-visible,.find input:focus-visible{outline:0;border-color:var(--ac
 .toc h3{position:sticky;top:0;z-index:1;background:var(--paper);font:600 14px/1.5 var(--fb);letter-spacing:0;color:var(--tk);padding:14px 8px 6px}
 @media(max-width:700px){.dh{padding:14px 14px 10px}.dh h2{font-size:21px}.find{flex:1 1 100%}.toc{padding:0 8px 14px}}
 </style>
+    <style>
+.rows .fr{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line)}.rows .fr button:first-child{flex:1;border-top:0;justify-content:flex-start}.fr b{font-weight:600;color:var(--pink-k);margin-right:4px}.rows .fr button.on{background:color-mix(in srgb,var(--pink) 40%,var(--paper))}
+.rows .btn.dl,.btn.dl{width:auto;min-height:40px;padding:0 14px;border-radius:10px;border-top:0;font-size:14px;display:inline-block;line-height:1.4}.rows .btn.dl{background:var(--soft);color:var(--accent-ink)}.rows .btn.dl:hover{background:color-mix(in srgb,var(--accent) 22%,var(--paper))}
+.dlrow{margin:12px 0}.dlrow.all{margin:2px 8px 0}.pv{display:block;width:100%;height:auto;margin-top:14px;border:1px solid var(--line);border-radius:6px;background:var(--tint)}.mini{margin:12px 0 4px;border-bottom:1px solid var(--line)}
+</style>
     <section class="view" id="doc" role="tabpanel" hidden>
       <div class="dh"><h2 id="docT"></h2><label class="find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg><input id="docQ" type="text" inputmode="search" autocomplete="off" placeholder="이 문서에서 찾기" aria-label="이 문서에서 찾기"></label></div>
       <div class="toc" id="toc"></div>
@@ -170,8 +176,8 @@ textarea:focus-visible,.find input:focus-visible{outline:0;border-color:var(--ac
 </div>
 </div>
 <script src="search.js?v=1"></script>
-<script src="gate.js?v=4"></script>
+<script src="gate.js?v=5"></script>
 <script src="ai.js?v=5"></script>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
