@@ -16,7 +16,7 @@
   async function sample(input, { signal, onText } = {}) {
     let text = '', stop = '', r; window.__ai = { use: null }; const ids = [...input[input.length - 1].content.matchAll(/<<([GJ]-[\w-]+) \|/g)].map(m => m[1]);
     const key = await hex('jichim-ai|' + localStorage.getItem('jichim-key'));
-    try { r = await fetch(RELAY, { method: 'POST', headers: { 'content-type': 'application/json', 'x-key': key }, body: JSON.stringify({ messages: chat(input), think: /[?&]think=1\b/.test(location.search) }), signal }); } catch (e) { throw bad(signal && signal.aborted ? 'cancelled' : 'net'); }
+    try { r = await fetch(RELAY, { method: 'POST', headers: { 'content-type': 'application/json', 'x-key': key }, body: JSON.stringify({ messages: chat(input), think: /[?&]think=1\b/.test(location.search), model: (location.search.match(/[?&]model=(\w+)/) || [])[1] }), signal }); } catch (e) { throw bad(signal && signal.aborted ? 'cancelled' : 'net'); }
     if (!r.ok) { const j = await r.json().catch(() => ({})); console.warn('[지침 챗봇] AI 답변 실패', r.status, j.error); throw bad(r.status === 429 ? 'daily' : r.status === 503 ? 'busy' : 'fail'); }
     const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '';
     try { for (;;) { const { done, value } = await rd.read(); if (done) break; buf += dec.decode(value, { stream: true }); const ls = buf.split('\n'); buf = ls.pop();
