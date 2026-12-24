@@ -132,11 +132,12 @@ function sound(key, body) {
 // 된다고 판정했는데 본문 첫머리는 안 된다고 적은 답은 판정을 크게 보여 주지 않는다
 const clash = r => r.v === '가능' && /(불가합니다|불가능합니다|불가하며|불가능하며|불가하여|할 수 없습니다|될 수 없습니다|입찰을 진행해야|입찰 대상)/.test(r.body.split(/\n\s*\n|\n\s*[-*]/)[0].replace(/원칙적으로 불가[^.]*/g, ''));
 const sure = r => clash(r) ? { ...r, v: '확인 필요', key: '본문을 꼭 읽어 주세요' } : r;
+const odd = r => r.v === '불가' && !/불가|않|안 |안됨|금지|없|못|아님|아닌|제한|미지급|부적정|불인정|만 가능|한해|한정/.test(r.key);
 function banner(r) {
   const [c, st, mean] = VER[r.v], b = el('div', 'ban ' + c), t = el('div'), n = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); n.setAttribute('viewBox', '0 0 120 120'); n.setAttribute('role', 'img'); n.setAttribute('aria-label', '판정: ' + r.v);
   for (const [R, w] of [[55, 5], [46, 1.6]]) { const o = document.createElementNS(n.namespaceURI, 'circle'); o.setAttribute('cx', 60); o.setAttribute('cy', 60); o.setAttribute('r', R); o.setAttribute('stroke-width', w); n.append(o); }
   st.forEach((x, i) => { const o = document.createElementNS(n.namespaceURI, 'text'); o.setAttribute('x', 60); o.setAttribute('y', st.length > 1 ? 56 + i * 27 : 71); o.setAttribute('font-size', st.length > 1 ? 24 : 32); o.textContent = x; n.append(o); });
-  const ok = sound(r.key, r.body); if (ok) t.append(el('p', 'mean', mean)); t.append(el('p', 'key' + (ok && r.key.length > 13 ? ' long' : ok ? '' : ' plain'), ok ? r.key : mean)); b.append(n, t); return b;
+  const ok = sound(r.key, r.body) && !odd(r); if (ok) t.append(el('p', 'mean', mean)); t.append(el('p', 'key' + (ok && r.key.length > 13 ? ' long' : ok ? '' : ' plain'), ok ? r.key : mean)); b.append(n, t); return b;
 }
 function fill(box, s, live) {
   const r = split(s.replace(/\[{1,2}\s*(?:[GJ][^\]]*)?$/, '')); box.textContent = ''; // 아직 다 오지 않은 근거 번호는 감춘다
@@ -232,7 +233,7 @@ function folder(g, i) {
 // 물음이나 낱말에 맞는 안내장. 여러 안내장에 함께 있는 낱말은 조금만 센다
 function match(q) {
   const f = flat(q).replace(/(강의|특강)(자료|교안|계획서|노트)/g, '|'), all = GD.map(g => [flat(g.name), ...g.kw.split(' ')]);
-  return GD.map((g, i) => { let left = f, s = 0; for (const k of [...new Set(all[i])].sort((a, b) => b.length - a.length)) if (k === '업체' ? /(?<!산)업체/.test(left) : left.includes(k)) { left = left.split(k).join('|'); s += k.length / all.filter(a => a.includes(k)).length; } return { g, s }; }).filter(x => x.s >= .9).sort((a, b) => b.s - a.s);
+  return GD.map((g, i) => { let left = f, s = 0; for (const k of [...new Set(all[i])].sort((a, b) => b.length - a.length)) if (k === '업체' ? /(?<!산)업체/.test(left) : k === '재료' ? /(?<!게)재료/.test(left) : left.includes(k)) { left = left.split(k).join('|'); s += k.length / all.filter(a => a.includes(k)).length; } return { g, s }; }).filter(x => x.s >= .9).sort((a, b) => b.s - a.s);
 }
 const partial = q => { const w = flat(q); return w.length < 2 ? [] : GD.filter(g => (g.name + ' ' + g.kw).split(' ').some(k => k.startsWith(w) || flat(g.name).includes(w))); };
 // 자주 찾는 낱말의 바로 답. 한 글자 낱말은 따로 떨어져 있을 때만 맞는 것으로 본다
@@ -374,7 +375,7 @@ const slim = ({ el, ...t }) => t, save = () => store.set(KEY, turns.slice(-30).m
 function foundList(ids) { const u = el('ul', 'rows'); ids.forEach(i => { const d = S.byId.get(i); if (d) u.append(row(d, DOC[d.d][0])); }); return u; }
 function plain(t) {
   const r = sure(split(t.a || '')), s = r.body.replace(TOK, (_, x) => { const l = x.split(/\s*[,;·]\s*/).map(i => S.byId.get(i)).filter(Boolean).map(label); return l.length ? '(' + l.join(', ') + ')' : ''; }).replace(/\*\*/g, '');
-  return '질문: ' + t.q + '\n' + (r.v ? '판정: ' + r.v + (sound(r.key, r.body) ? ' — ' + r.key : '') + '\n' : '') + s.trim() + '\n\n※ 가이드라인: 한국연구재단 사업비 집행 가이드라인(2026.4.) / 지침: 김해대학교 업무처리지침(2025.11.)';
+  return '질문: ' + t.q + '\n' + (r.v ? '판정: ' + r.v + (sound(r.key, r.body) && !odd(r) ? ' — ' + r.key : '') + '\n' : '') + s.trim() + '\n\n※ 가이드라인: 한국연구재단 사업비 집행 가이드라인(2026.4.) / 지침: 김해대학교 업무처리지침(2025.11.)';
 }
 // 답 아래에 붙이는 서류와 서식. AI가 쓴 글이 아니라 안내장에서 가져온다
 function guideFor(t) { // 이 질문에 맞는 안내장과 서류 묶음
@@ -424,14 +425,15 @@ const ERR = {
 };
 const src4 = d => `<<${d.id} | ${LONG[d.d]} ${d.p}쪽 | ${d.t}>>\n${d.x.replace(/␤/g, ' / ')}`;
 function prompt(q, ds, own) {
+  const known = quick(q).filter(x => x.s.length).map(x => `- ${x.n}: ${x.v}. ${x.t} ${x.s.map(i => '[[' + i + ']]').join(' ')}`).join('\n');
   const out = [{ role: 'user', content: RULES }]; turns.filter(t => t.a && !t.bad).slice(-3).forEach(t => out.push({ role: 'user', content: '(앞선 질문) ' + t.q }, { role: 'assistant', content: t.a.slice(0, 2500) }));
-  out.push({ role: 'user', content: `[원문 — 질문과 관련 있어 보여 미리 찾아 둔 것]\n${ds.map(src4).join('\n\n')}\n\n${own ? '[화면] 이 답 아래에 필요한 서류 목록이 따로 나옵니다. 질문이 서류를 묻는 것이 아니면 답에 필요 서류를 적지 마세요.\n\n' : ''}[오늘] ${new Date().toLocaleDateString('ko-KR')}\n[질문]\n${q}` }); return out;
+  out.push({ role: 'user', content: `[원문 — 질문과 관련 있어 보여 미리 찾아 둔 것]\n${ds.map(src4).join('\n\n')}\n\n${known ? '[사람이 원문에서 확인해 둔 기준 — 질문이 이 항목을 묻는 것이면 판정과 내용을 여기에 맞추고, 다른 것을 묻는 질문이면 무시할 것]\n' + known + '\n\n' : ''}${own ? '[화면] 이 답 아래에 필요한 서류 목록이 따로 나옵니다. 질문이 서류를 묻는 것이 아니면 답에 필요 서류를 적지 마세요.\n\n' : ''}[오늘] ${new Date().toLocaleDateString('ko-KR')}\n[질문]\n${q}` }); return out;
 }
 const idle = () => { $('main').removeAttribute('aria-busy'); $('go').textContent = AI ? '묻기' : '원문 찾기'; $('find2').disabled = false; };
 async function ask(q, only = !AI, gid) {
   q = q.trim().slice(0, 1500); if (!q || busy || !S) return; at.chat = { q: '', y: 0 }; nav('chat'); if (view !== 'chat') route(); // 주소가 바뀌기를 기다리지 않는다
   $('hello').hidden = true; $('new').hidden = false; $('in').value = ''; size(); if (!wide.matches && document.activeElement) document.activeElement.blur();
-  const prev = turns.length ? turns[turns.length - 1].q : '', ds = S.pick(q, prev), t = { q, a: '', src: ds.map(d => d.id), only: !!only, gid };
+  const prev = turns.length ? turns[turns.length - 1].q : '', ds = S.pick(q, prev), kd = (quick(q)[0] || { s: [] }).s.map(i => S.byId.get(i)).filter(d => d && !ds.includes(d)), t = { q, a: '', src: (ds.push(...kd), ds.map(d => d.id)), only: !!only, gid };
   if (only) { t.src = S.rank(q, 8).map(d => d.id); t.note = t.src.length ? '질문과 가까운 원문입니다. 누르면 전문이 열립니다.' : '맞는 원문을 찾지 못했습니다. 다른 낱말로 찾아 보세요.'; turns.push(t); draw(t); $('main').append(t.el); top(t); save(); return; }
   t.el = el('article', 'turn'); const c = el('div', 'ans'), a = el('div', 'a'), w = el('div', 'wait', `관련 원문 ${ds.length}곳을 찾아 읽고 있습니다. 보통 5초에서 30초쯤 걸립니다.`), late = setTimeout(() => { w.textContent = '답이 평소보다 늦습니다. 1분 넘게 걸리기도 합니다.'; }, 30000), pre = el('div', 'pre'), m = el('div'); const qk = quick(q).slice(0, 1), gm = guideFor(t).m.slice(0, 2); pre.append(el('p', 'p', '기다리는 동안 먼저 볼 수 있습니다'), ...qk.map(quickCard)); if (gm.length) pre.append(goLinks(gm)); pre.append(foundList(t.src.slice(0, 4))); a.append(w, pre, m); c.append(a); t.el.append(el('div', 'q', q), c); $('main').append(t.el); top(t);
   const ctl = busy = new AbortController(), my = gen; $('main').setAttribute('aria-busy', 'true'); $('go').textContent = '멈춤'; $('find2').disabled = true;
