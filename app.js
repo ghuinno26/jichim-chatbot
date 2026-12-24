@@ -85,7 +85,7 @@ function md(s) {
       const tr = el('tr'); l.trim().replace(/^\||\|$/g, '').split('|').forEach(c => { const td = el(head ? 'th' : 'td'); inline(td, c.trim()); tr.append(td); }); tbl.append(tr); list = null; continue;
     }
     tbl = null;
-    if ((m = l.match(/^\s*#{1,6}\s+(.*)/)) || (m = l.match(/^\*\*([^*]+)\*\*:?$/))) { const h = el('h4'); inline(h, m[1]); root.append(h); list = sub = null; continue; }
+    if ((m = l.match(/^\s*#{1,6}\s+(.*)/)) || (m = l.match(/^\*\*([^*]+)\*\*:?$/)) || (m = l.match(/^\[([^\[\]]{2,20})\]:?$/))) { const h = el('h4'); inline(h, m[1]); root.append(h); list = sub = null; continue; }
     if ((m = l.match(/^(\s*)(?:[-*•]|(\d+)[.)])\s+(.*)/))) {
       const li = el('li'); inline(li, m[3]);
       if (m[1].length >= 2 && list && list.lastChild) { if (!sub) { sub = el(m[2] ? 'ol' : 'ul'); list.lastChild.append(sub); } sub.append(li); }
@@ -110,7 +110,7 @@ function split(s) { // 첫 줄 판정, 둘째 줄 핵심, 나머지 본문
 }
 // 핵심에 적힌 숫자가 본문에도 있을 때만 크게 보여 준다
 function sound(key, body) {
-  if (!key || key.length > 34) return false; const have = amts(body); for (const a of amts(key)) if (!have.has(a)) return false;
+  if (!key || key.length > 34 || /상이|다름|달라|에 따라$|확인 ?필요$/.test(key)) return false; const have = amts(body); for (const a of amts(key)) if (!have.has(a)) return false;
   const flat = body.replace(/[\s,]/g, ''); for (const m of key.replace(/[\s,]/g, '').matchAll(/(\d+)(부|명|회|일|시간|쪽|%|개월|년|호)/g)) if (!flat.includes(m[0])) return false; return true;
 }
 function banner(r) {
