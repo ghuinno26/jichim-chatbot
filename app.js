@@ -411,7 +411,7 @@ function draw(t) {
   const w = t.el || (t.el = el('article', 'turn')); w.textContent = ''; w.append(el('div', 'q', t.q)); const c = el('div', 'ans'), a = el('div', 'a'); w.append(c);
   if (t.a) { const m = el('div'); fill(m, t.a); const b = m.querySelector('.ban'); if (b) c.append(b); a.append(...m.childNodes); }
   if (t.note) a.prepend(el('p', 'note' + (t.bad ? ' bad' : ''), t.note)); c.append(a);
-  if (!t.a || t.list) a.append(foundList(t.src.slice(0, 8))); if (t.a) { const k = quick(t.q)[0], v = split(t.a).v; if (k && k.s.length && v && v !== '안내' && k.v !== '안내' && (v === '불가') !== (k.v === '불가')) a.append(el('p', 'note bad', '미리 정리해 둔 기준과 판정이 다릅니다. 질문과 맞는지 원문을 확인해 주세요.'), quickCard(k)); const p = papers(t); if (p) a.append(p); }
+  if (!t.a || t.list) a.append(foundList(t.src.slice(0, 8))); if (t.a) { const k = quick(t.q)[0], v = split(t.a).v; if (k && k.s.length && ((k.v === '불가' && /가능/.test(v)) || (k.v === '가능' && v === '불가'))) a.append(el('p', 'note bad', '미리 정리해 둔 기준과 판정이 다릅니다. 질문과 맞는지 원문을 확인해 주세요.'), quickCard(k)); const p = papers(t); if (p) a.append(p); }
   const f = el('div', 'foot'); 
   if (t.a) { f.append(btn('ghost', '답변 복사', b => copy(plain(t), b, '답변 복사'))); const ci = cited(t.a); if (ci.length > 1) f.append(btn('ghost', '인용한 원문 ' + ci.length + '곳', () => show(ci.map(i => S.byId.get(i)), '인용한 원문 ' + ci.length + '곳', t.a))); f.append(btn('ghost', '찾은 원문 모두', () => show(t.src.map(i => S.byId.get(i)).filter(Boolean), '질문과 관련된 원문 ' + t.src.length + '곳'))); if (window.Reports) { const rb = btn('text', t.rep ? '신고했습니다' : '답이 이상해요', () => { if (!a.querySelector('.rep')) { const box = reportBox(t, () => { rb.textContent = '신고했습니다'; rb.disabled = true; }); f.after(box); box.scrollIntoView({ block: 'nearest' }); } }); rb.disabled = !!t.rep; f.append(rb); } }
   if (t.bad || (!t.a && !t.only)) f.append(btn('ghost', '다시 묻기', () => { if (busy) return; turns.splice(turns.indexOf(t), 1); w.remove(); ask(t.q, !AI, t.gid); }));
@@ -431,6 +431,12 @@ function prompt(q, ds, own) {
   out.push({ role: 'user', content: `[원문 — 질문과 관련 있어 보여 미리 찾아 둔 것]\n${ds.map(src4).join('\n\n')}\n\n${known ? '[사람이 원문에서 확인해 둔 기준 — 질문이 이 항목을 묻는 것이면 판정과 내용을 여기에 맞추고, 다른 것을 묻는 질문이면 무시할 것]\n' + known + '\n\n' : ''}${own ? '[화면] 이 답 아래에 필요한 서류 목록이 따로 나옵니다. 질문이 서류를 묻는 것이 아니면 답에 필요 서류를 적지 마세요.\n\n' : ''}[오늘] ${new Date().toLocaleDateString('ko-KR')}\n[질문]\n${q}` }); return out;
 }
 const idle = () => { $('main').removeAttribute('aria-busy'); $('go').textContent = AI ? '묻기' : '원문 찾기'; $('find2').disabled = false; };
+// 금액을 적고 붙인 근거 원문에 그 금액이 없으면, 찾은 원문 가운데 금액이 적힌 곳을 덧붙인다
+function backed(s, src) {
+  const cache = new Map(), won = d => { if (!cache.has(d.id)) cache.set(d.id, amts(d.x)); return cache.get(d.id); };
+  return s.split('\n').map(l => { const ids = cited(l), A = [...amts(l.replace(TOK, ''))].filter(a => a >= 1000); if (!ids.length || !A.length || ids.some(i => A.some(a => won(S.byId.get(i)).has(a)))) return l;
+    const W = words(l), best = src.map(i => S.byId.get(i)).filter(d => d && A.some(a => won(d).has(a))).map(d => [d.id, W.filter(w => d.x.includes(w)).length]).filter(x => x[1]).sort((a, b) => b[1] - a[1])[0]; return best ? l.trimEnd() + ' [[' + best[0] + ']]' : l; }).join('\n');
+}
 async function ask(q, only = !AI, gid) {
   q = q.trim().slice(0, 1500); if (!q || busy || !S) return; at.chat = { q: '', y: 0 }; nav('chat'); if (view !== 'chat') route(); // 주소가 바뀌기를 기다리지 않는다
   $('hello').hidden = true; $('new').hidden = false; $('in').value = ''; size(); if (!wide.matches && document.activeElement) document.activeElement.blur();
@@ -440,7 +446,7 @@ async function ask(q, only = !AI, gid) {
   const ctl = busy = new AbortController(), my = gen; $('main').setAttribute('aria-busy', 'true'); $('go').textContent = '멈춤'; $('find2').disabled = true;
   try {
     const fn = await Promise.race([claude.use('sample'), new Promise(r => setTimeout(() => r(null), 15000))]); if (!fn) throw { code: 'none' };
-    const r = await fn(prompt(q, ds, !!guideFor(t).set), { ...(IN ? { cache: false } : {}), signal: ctl.signal, onText: ({ text }) => { w.hidden = pre.hidden = true; fill(m, text, true); const b = m.querySelector('.ban'), o = c.querySelector(':scope>.ban'); if (o) o.remove(); if (b) c.prepend(b); } }); t.a = r.text; if (r.truncated) t.note = '답이 길어 중간에 끊겼습니다. 질문을 나누어 다시 물어 주세요.';
+    const r = await fn(prompt(q, ds, !!guideFor(t).set), { ...(IN ? { cache: false } : {}), signal: ctl.signal, onText: ({ text }) => { w.hidden = pre.hidden = true; fill(m, text, true); const b = m.querySelector('.ban'), o = c.querySelector(':scope>.ban'); if (o) o.remove(); if (b) c.prepend(b); } }); t.a = backed(r.text, t.src); if (r.truncated) t.note = '답이 길어 중간에 끊겼습니다. 질문을 나누어 다시 물어 주세요.';
   } catch (e) { const k = (e && e.code) || 'x'; if (!(e && e.code)) console.error(e); t.a = (e && e.text) || ''; t.note = ERR[k] || '답변을 받지 못했습니다. 잠시 뒤 다시 물어 주세요.'; t.bad = !['none', 'cancelled', 'not_granted', 'sampling_disabled'].includes(k); t.list = k !== 'cancelled' || !t.a; if (['none', 'not_granted', 'sampling_disabled'].includes(k)) t.only = true; }
   clearTimeout(late); if (busy === ctl) busy = null; if (my !== gen) return; idle(); turns.push(t); draw(t); save();
   const f = cited(t.a)[0]; if (wide.matches && view === 'chat') { if (f && !t.bad) { const d = S.byId.get(f); show([d], DOC[d.d][0], t.a, true); } else shut(); } // 넓은 화면에서는 근거를 옆에 바로 연다
