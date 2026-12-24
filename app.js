@@ -34,9 +34,11 @@ const RULES = `당신은 김해대학교 혁신사업단의 「사업비 지침 
 - J-로 시작: 김해대학교 「전문대학 혁신지원사업 업무처리지침」(2025.11.) — 대학 내부 절차·단가·서류. 가이드라인 범위 안에서 적용
 
 [답변 형식]
-1행: "판정: " 뒤에 가능 / 조건부 가능 / 불가 / 확인 필요 / 안내 중 하나만. 판정은 사업비를 써도 되는지를 뜻함. 금액·절차·서류가 필요한지처럼 되고 안 되고를 묻는 질문이 아니면 안내. 질문에 적힌 금액과 조건으로 판정하고, 그 금액이 한도를 넘으면 '한도 이하면 가능'이라고 하지 않고 불가로 판정함.
-2행: "핵심: " 뒤에 질문의 답을 18자 이내로 한 번만. 마침표와 근거 번호는 붙이지 않음. 금액을 묻는 질문이면 금액을 적고, '상이함'이나 '확인 필요'처럼 답이 없는 말은 쓰지 않음. 예) 핵심: 1인 5,000원까지 / 핵심: 등급별 30만~65만 원 / 핵심: 견적서 3부 필요 / 핵심: 상품권은 살 수 없음. 여기에 쓴 금액은 아래 본문에도 같은 숫자로 적음.
-3행부터: 결론을 한두 문장으로 먼저. 그다음 필요한 것만 짧은 목록으로(기준 금액, 필요 서류, 절차, 확인할 점). 전체는 보통 12줄 이내. 계산이 필요하면 식을 보임.
+본문을 먼저 쓰고, 판정은 맨 끝에 씀. 본문에 '본문' 같은 제목은 붙이지 않음.
+본문: 결론을 한두 문장으로 먼저. 그다음 필요한 것만 짧은 목록으로(기준 금액, 필요 서류, 절차, 확인할 점). 전체는 보통 12줄 이내. 계산이 필요하면 식을 보임.
+맨 끝 두 줄: 쓴 본문을 다시 읽고, 본문의 결론과 똑같은 뜻으로 적음.
+"판정: " 뒤에 하나만. 질문한 그대로 사업비를 써도 되면 가능 / 갖출 조건이나 승인이 있으면 조건부 가능 / 질문한 금액이 한도를 넘거나 쓸 수 없는 항목이면 불가 / 문서만으로 정할 수 없으면 확인 필요 / 금액·절차·서류·방법을 묻는 질문이면 안내.
+"핵심: " 뒤에 질문의 답을 18자 이내로. 마침표와 근거 번호는 붙이지 않음. 금액을 묻는 질문이면 금액을 적고, '상이함'이나 '확인 필요'처럼 답이 없는 말은 쓰지 않음. 예) 핵심: 1인 5,000원까지 / 핵심: 등급별 30만~65만 원 / 핵심: 견적서 3부 필요 / 핵심: 한도를 넘어 입찰 대상. 여기에 쓴 금액은 본문에도 같은 숫자로 있어야 함.
 근거 표시: 사실을 적은 문장 끝마다 [[G-Q15]]처럼 원문 번호를 붙임. 주어진 번호만 쓰고, 쪽수는 직접 적지 않음(화면이 번호를 쪽수로 바꿔 보여 줌).
 
 [지킬 것]
@@ -100,28 +102,32 @@ function md(s) {
 const UNIT = { '억': 1e8, '천만': 1e7, '백만': 1e6, '만': 1e4, '천': 1e3 };
 function amts(s) { const o = new Set(); for (const m of s.replace(/(\d),(?=\d)/g, '$1').matchAll(/(\d+)\s*(억|천만|백만|만|천)?(?:\s*(\d+)천)?\s*(원)?/g)) { if (!m[2] && !m[4] && m[1].length < 4) continue; o.add(m[1] * (UNIT[m[2]] || 1) + (m[3] || 0) * 1000); } return o; }
 const VER = { '가능': ['ok', ['가능'], '두 문서의 기준 안에 있습니다'], '조건부 가능': ['cond', ['조건부', '가능'], '조건을 갖추면 됩니다'], '불가': ['no', ['불가'], '집행할 수 없는 항목입니다'], '확인 필요': ['ask', ['확인', '필요'], '사업관리팀에 확인이 필요합니다'], '안내': ['info', ['안내'], '기준을 알려 드립니다'] };
-function split(s) { // 첫 줄 판정, 둘째 줄 핵심, 나머지 본문
-  let m = s.match(/^\s*\**판정\**\s*[:：]\s*\**\s*(조건부 가능|확인 필요|가능|불가|안내)\**[.\s]*(\n|$)/);
-  if (!m) return { v: '', key: '', body: /^\s*\**(판|판정[^\n]*)?$/.test(s) ? '' : s };
-  const v = m[1]; let b = s.slice(m[0].length), key = '';
-  if ((m = b.match(/^\s*\**핵심\**\s*[:：]\s*([^\n]*)(\n|$)/))) { b = b.slice(m[0].length); key = m[2] ? m[1].replace(TOK, '').replace(/\*/g, '').replace(/[.\s]+$/, '').trim() : ''; }
-  else if (/^\s*\**(핵|핵심[^\n]*)?$/.test(b)) b = '';
-  return { v, key, body: b };
+function split(s) { // 판정·핵심 줄을 떼어 내고 나머지를 본문으로 삼는다(맨 앞이든 맨 끝이든)
+  let v = '', key = ''; const keep = [], ls = s.split('\n');
+  ls.forEach((l, i) => {
+    let m = l.match(/^\s*[*#]*\s*판정\**\s*[:：]\s*\**\s*(조건부 가능|확인 필요|가능|불가|안내)?/); if (m) { if (m[1]) v = m[1]; return; }
+    m = l.match(/^\s*[*#]*\s*핵심\**\s*[:：]\s*(.*)$/); if (m) { key = m[1].replace(TOK, '').replace(/\*/g, '').replace(/[.\s]+$/, '').trim(); return; }
+    if (i === ls.length - 1 && /^\s*\**(판|판정|핵|핵심)\**$/.test(l)) return; keep.push(l);
+  });
+  return { v, key, body: keep.join('\n').trim() };
 }
 // 핵심에 적힌 숫자가 본문에도 있을 때만 크게 보여 준다
 function sound(key, body) {
   if (!key || key.length > 34 || /상이|다름|달라|에 따라$|확인 ?필요$/.test(key)) return false; const have = amts(body); for (const a of amts(key)) if (!have.has(a)) return false;
   const flat = body.replace(/[\s,]/g, ''); for (const m of key.replace(/[\s,]/g, '').matchAll(/(\d+)(부|명|회|일|시간|쪽|%|개월|년|호)/g)) if (!flat.includes(m[0])) return false; return true;
 }
+// 된다고 판정했는데 본문 첫머리는 안 된다고 적은 답은 판정을 크게 보여 주지 않는다
+const clash = r => /^(가능|조건부 가능)$/.test(r.v) && /(불가합니다|불가능합니다|불가하며|불가능하며|불가하여|할 수 없습니다|될 수 없습니다|입찰을 진행해야|입찰 대상)/.test(r.body.split(/\n\s*\n|\n\s*[-*]/)[0].replace(/원칙적으로 불가[^.]*/g, ''));
+const sure = r => clash(r) ? { ...r, v: '확인 필요', key: '본문을 꼭 읽어 주세요' } : r;
 function banner(r) {
   const [c, st, mean] = VER[r.v], b = el('div', 'ban ' + c), t = el('div'), n = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); n.setAttribute('viewBox', '0 0 120 120'); n.setAttribute('role', 'img'); n.setAttribute('aria-label', '판정: ' + r.v);
   for (const [R, w] of [[55, 5], [46, 1.6]]) { const o = document.createElementNS(n.namespaceURI, 'circle'); o.setAttribute('cx', 60); o.setAttribute('cy', 60); o.setAttribute('r', R); o.setAttribute('stroke-width', w); n.append(o); }
   st.forEach((x, i) => { const o = document.createElementNS(n.namespaceURI, 'text'); o.setAttribute('x', 60); o.setAttribute('y', st.length > 1 ? 56 + i * 27 : 71); o.setAttribute('font-size', st.length > 1 ? 24 : 32); o.textContent = x; n.append(o); });
   const ok = sound(r.key, r.body); if (ok) t.append(el('p', 'mean', mean)); t.append(el('p', 'key' + (ok && r.key.length > 13 ? ' long' : ok ? '' : ' plain'), ok ? r.key : mean)); b.append(n, t); return b;
 }
-function fill(box, s) {
+function fill(box, s, live) {
   const r = split(s.replace(/\[{1,2}\s*(?:[GJ][^\]]*)?$/, '')); box.textContent = ''; // 아직 다 오지 않은 근거 번호는 감춘다
-  if (r.v) box.append(banner(r)); box.append(md(r.body));
+  if (r.v && !live) box.append(banner(sure(r))); else if (live) { const w = el('div', 'ban wait1'); w.append(el('p', 'mean', '원문을 읽으며 답을 쓰고 있습니다. 판정은 끝에 나옵니다.')); box.append(w); } box.append(md(r.body));
 }
 const cited = s => { const o = []; for (const m of s.matchAll(TOK)) for (const i of m[1].split(/\s*[,;·]\s*/)) if (S.byId.has(i) && !o.includes(i)) o.push(i); return o; };
 
@@ -314,13 +320,16 @@ document.addEventListener('click', e => { const c = e.target.closest('.cite'); i
 const slim = ({ el, ...t }) => t, save = () => store.set(KEY, turns.slice(-30).map(slim));
 function foundList(ids) { const u = el('ul', 'rows'); ids.forEach(i => { const d = S.byId.get(i); if (d) u.append(row(d, DOC[d.d][0])); }); return u; }
 function plain(t) {
-  const r = split(t.a || ''), s = r.body.replace(TOK, (_, x) => { const l = x.split(/\s*[,;·]\s*/).map(i => S.byId.get(i)).filter(Boolean).map(label); return l.length ? '(' + l.join(', ') + ')' : ''; }).replace(/\*\*/g, '');
+  const r = sure(split(t.a || '')), s = r.body.replace(TOK, (_, x) => { const l = x.split(/\s*[,;·]\s*/).map(i => S.byId.get(i)).filter(Boolean).map(label); return l.length ? '(' + l.join(', ') + ')' : ''; }).replace(/\*\*/g, '');
   return '질문: ' + t.q + '\n' + (r.v ? '판정: ' + r.v + (sound(r.key, r.body) ? ' — ' + r.key : '') + '\n' : '') + s.trim() + '\n\n※ 가이드라인: 한국연구재단 사업비 집행 가이드라인(2026.4.) / 지침: 김해대학교 업무처리지침(2025.11.)';
 }
 // 답 아래에 붙이는 서류와 서식. AI가 쓴 글이 아니라 안내장에서 가져온다
+function guideFor(t) { // 이 질문에 맞는 안내장과 서류 묶음
+  const from = t.gid && GD.find(g => g.id === t.gid), m = from ? [{ g: from, s: 9 }] : match(t.q).slice(0, 2), g = m.length === 1 || (m[1] && m[0].s > m[1].s * 1.5) ? m[0].g : null, set = g && (g.docs.length === 1 ? g.docs[0] : g.docs.find(d => d.t.split(/[, ]+/).some(w => t.q.includes(w)))); return { m, g, set };
+}
 function papers(t) {
-  const from = t.gid && GD.find(g => g.id === t.gid), m = from ? [{ g: from, s: 9 }] : match(t.q).slice(0, 2), no = split(t.a).v === '불가', b = el('div', 'papers'), g = m.length === 1 || (m[1] && m[0].s > m[1].s * 1.5) ? m[0].g : null, set = g && (g.docs.length === 1 ? g.docs[0] : g.docs.find(d => d.t.split(/[, ]+/).some(w => t.q.includes(w)))); t.g = m.map(x => x.g.id);
-  if (set && !no) { const s = set.s.find(x => x[0] === '실행') || set.s[set.s.length - 1], w = el('div', 'pg'); s[2].forEach(([n, f]) => { const r = el('div', 'item'), d = f && get(f); r.append(el('span', '', n)); if (d) r.append(d); w.append(r); }); b.append(el('h3', '', '붙일 서류'), el('p', '', g.name + ' ' + s[1].replace('에 붙임', '에 붙입니다').replace(/뒤$/, '뒤에 냅니다')), w); }
+  const { m, g, set } = guideFor(t), no = split(t.a).v === '불가', b = el('div', 'papers'); t.g = m.map(x => x.g.id);
+  if (set && !no) { const s = set.s.find(x => x[0] === '실행' || x[0] === '계약') || set.s[set.s.length - 1], w = el('div', 'pg'); s[2].forEach(([n, f]) => { const r = el('div', 'item'), d = f && get(f); r.append(el('span', '', n)); if (d) r.append(d); w.append(r); }); b.append(el('h3', '', '붙일 서류'), el('p', '', g.name + ' · ' + s[0] + ' 단계 (' + s[1] + ')'), w); }
   else if (!no) { const f = FORMS.filter(f => { const n = f.name.replace(/^(프로그램|전자결재) /, ''); return n.length > 2 && flat(t.a).includes(flat(n)); }).slice(0, 6); if (f.length) { const w = el('div', 'pg'); f.forEach(x => { const r = el('div', 'item'); r.append(el('span', '', x.name), get(x.no)); w.append(r); }); b.append(el('h3', '', '이 답에 나온 서식'), w); } }
   if (m.length) { const r = el('div', 'gos'); m.forEach(({ g }) => { const a = el('a', 'go g' + g.g); a.href = '#g-' + g.id; a.append(art(g.id), el('span', '', g.name + ' 안내장')); r.append(a); }); b.append(r); }
   return b.children.length ? b : null;
@@ -360,9 +369,9 @@ const ERR = {
   daily: '오늘 쓸 수 있는 무료 AI 답변을 다 썼습니다. 내일 오전 9시에 다시 채워집니다. 관련 원문과 안내장은 계속 볼 수 있습니다.', busy: 'AI가 붐벼 답하지 못했습니다. 잠시 뒤 다시 묻거나 아래 원문을 확인하세요.', net: '인터넷 연결이 끊겨 답을 받지 못했습니다. 다시 물어 주세요.', fail: 'AI 답변을 받지 못했습니다. 아래 원문을 확인하거나 다시 물어 주세요.', cancelled: '답변을 멈췄습니다.', none: '이 화면에서는 AI 답변을 쓸 수 없어 관련 원문만 보여 드립니다.'
 };
 const src4 = d => `<<${d.id} | ${LONG[d.d]} ${d.p}쪽 | ${d.t}>>\n${d.x.replace(/␤/g, ' / ')}`;
-function prompt(q, ds) {
+function prompt(q, ds, own) {
   const out = [{ role: 'user', content: RULES }]; turns.filter(t => t.a && !t.bad).slice(-3).forEach(t => out.push({ role: 'user', content: '(앞선 질문) ' + t.q }, { role: 'assistant', content: t.a.slice(0, 2500) }));
-  out.push({ role: 'user', content: `[원문 — 질문과 관련 있어 보여 미리 찾아 둔 것]\n${ds.map(src4).join('\n\n')}\n\n[오늘] ${new Date().toLocaleDateString('ko-KR')}\n[질문]\n${q}` }); return out;
+  out.push({ role: 'user', content: `[원문 — 질문과 관련 있어 보여 미리 찾아 둔 것]\n${ds.map(src4).join('\n\n')}\n\n${own ? '[화면] 이 답 아래에 필요한 서류 목록이 따로 나옵니다. 질문이 서류를 묻는 것이 아니면 답에 필요 서류를 적지 마세요.\n\n' : ''}[오늘] ${new Date().toLocaleDateString('ko-KR')}\n[질문]\n${q}` }); return out;
 }
 const idle = () => { $('main').removeAttribute('aria-busy'); $('go').textContent = AI ? '묻기' : '원문 찾기'; $('find2').disabled = false; };
 async function ask(q, only = !AI, gid) {
@@ -374,7 +383,7 @@ async function ask(q, only = !AI, gid) {
   const ctl = busy = new AbortController(), my = gen; $('main').setAttribute('aria-busy', 'true'); $('go').textContent = '멈춤'; $('find2').disabled = true;
   try {
     const fn = await claude.use('sample'); if (!fn) throw { code: 'none' };
-    const r = await fn(prompt(q, ds), { signal: ctl.signal, onText: ({ text }) => { w.hidden = pre.hidden = true; fill(m, text); const b = m.querySelector('.ban'), o = c.querySelector(':scope>.ban'); if (o) o.remove(); if (b) c.prepend(b); } }); t.a = r.text; if (r.truncated) t.note = '답이 길어 중간에 끊겼습니다. 질문을 나누어 다시 물어 주세요.';
+    const r = await fn(prompt(q, ds, !!guideFor(t).set), { signal: ctl.signal, onText: ({ text }) => { w.hidden = pre.hidden = true; fill(m, text, true); const b = m.querySelector('.ban'), o = c.querySelector(':scope>.ban'); if (o) o.remove(); if (b) c.prepend(b); } }); t.a = r.text; if (r.truncated) t.note = '답이 길어 중간에 끊겼습니다. 질문을 나누어 다시 물어 주세요.';
   } catch (e) { const k = (e && e.code) || 'x'; if (!(e && e.code)) console.error(e); t.a = (e && e.text) || ''; t.note = ERR[k] || '답변을 받지 못했습니다. 잠시 뒤 다시 물어 주세요.'; t.bad = !['none', 'cancelled'].includes(k); t.list = k !== 'cancelled' || !t.a; if (k === 'none') t.only = true; }
   if (busy === ctl) busy = null; if (my !== gen) return; idle(); turns.push(t); draw(t); save();
   const f = cited(t.a)[0]; if (wide.matches && view === 'chat') { if (f && !t.bad) { const d = S.byId.get(f); show([d], DOC[d.d][0], t.a, true); } else shut(); } // 넓은 화면에서는 근거를 옆에 바로 연다
