@@ -180,7 +180,7 @@ function pageView(k, p) {
   if (ds.length) r.append(btn('ghost sm', '글로 보기', () => show(ds, DOC[k][0]))); z.append(im); s.append(bar, r, z); panel(k, DOC[k][0], [s], true);
 }
 let back = null, view = '', cur = null;
-const wide = matchMedia('(min-width:1080px)'), DOCV = ['G', 'J', 'F'];
+const wide = matchMedia('(min-width:960px)'), DOCV = ['G', 'J', 'F'];
 function panel(k, title, nodes, quiet) { // 옆(좁은 화면에서는 아래)에 여는 서류철
   const was = $('box').hidden; if (was) back = document.activeElement;
   $('sideT').textContent = title; $('sideB').replaceChildren(...nodes); $('box').dataset.k = k; $('box').hidden = false; $('side').classList.add('open'); lay(); $('sideB').scrollTop = 0;
