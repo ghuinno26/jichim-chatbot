@@ -36,7 +36,7 @@ const RULES = `당신은 김해대학교 혁신사업단의 「사업비 지침 
 [답변 형식]
 본문을 먼저 쓰고, 판정은 맨 끝에 씀. 본문에 '본문' 같은 제목은 붙이지 않음.
 본문: 결론을 한두 문장으로 먼저. 그다음 필요한 것만 짧은 목록으로(기준 금액, 필요 서류, 절차, 확인할 점). 전체는 보통 12줄 이내. 계산이 필요하면 식을 보임.
-맨 끝 두 줄: 쓴 본문을 다시 읽고, 본문의 결론과 똑같은 뜻으로 적음.
+맨 끝 두 줄: 목록이 끝나면 바로 판정과 핵심만 적음. 결론을 다시 요약하거나 질문을 되풀이해 적지 않음. 판정은 본문의 결론과 같은 뜻이어야 함.
 "판정: " 뒤에 하나만. 질문한 그대로 사업비를 써도 되면 가능 / 갖출 조건이나 승인이 있으면 조건부 가능 / 질문한 금액이 한도를 넘거나 쓸 수 없는 항목이면 불가 / 문서만으로 정할 수 없으면 확인 필요 / 금액·절차·서류·방법을 묻는 질문이면 안내.
 "핵심: " 뒤에 질문의 답을 18자 이내로. 마침표와 근거 번호는 붙이지 않음. 금액을 묻는 질문이면 금액을 적고, '상이함'이나 '확인 필요'처럼 답이 없는 말은 쓰지 않음. 예) 핵심: 1인 5,000원까지 / 핵심: 등급별 30만~65만 원 / 핵심: 견적서 3부 필요 / 핵심: 한도를 넘어 입찰 대상. 여기에 쓴 금액은 본문에도 같은 숫자로 있어야 함.
 근거 표시: 사실을 적은 문장 끝마다 [[G-Q15]]처럼 원문 번호를 붙임. 주어진 번호만 쓰고, 쪽수는 직접 적지 않음(화면이 번호를 쪽수로 바꿔 보여 줌).
@@ -109,6 +109,9 @@ function split(s) { // 판정·핵심 줄을 떼어 내고 나머지를 본문�
     m = l.match(/^\s*[*#]*\s*핵심\**\s*[:：]\s*(.*)$/); if (m) { key = m[1].replace(TOK, '').replace(/\*/g, '').replace(/[.\s]+$/, '').trim(); return; }
     if (i === ls.length - 1 && /^\s*\**(판|판정|핵|핵심)\**$/.test(l)) return; keep.push(l);
   });
+  // 끝에서 결론을 한 번 더 되풀이한 문장은 뺀다
+  const bare = x => x.replace(TOK, '').replace(/[\s*.,()'"‘’“”-]/g, ''); while (keep.length && !keep[keep.length - 1].trim()) keep.pop();
+  for (let n = keep.length - 1; v && n > 1; n--) { const l = bare(keep[n]); if (!l || (l.length > 8 && !/^\s*([-*•|]|\d+[.)])/.test(keep[n]) && bare(keep.slice(0, n).join('')).includes(l))) keep.length = n; else break; }
   return { v, key, body: keep.join('\n').trim() };
 }
 // 핵심에 적힌 숫자가 본문에도 있을 때만 크게 보여 준다
@@ -117,7 +120,7 @@ function sound(key, body) {
   const flat = body.replace(/[\s,]/g, ''); for (const m of key.replace(/[\s,]/g, '').matchAll(/(\d+)(부|명|회|일|시간|쪽|%|개월|년|호)/g)) if (!flat.includes(m[0])) return false; return true;
 }
 // 된다고 판정했는데 본문 첫머리는 안 된다고 적은 답은 판정을 크게 보여 주지 않는다
-const clash = r => /^(가능|조건부 가능)$/.test(r.v) && /(불가합니다|불가능합니다|불가하며|불가능하며|불가하여|할 수 없습니다|될 수 없습니다|입찰을 진행해야|입찰 대상)/.test(r.body.split(/\n\s*\n|\n\s*[-*]/)[0].replace(/원칙적으로 불가[^.]*/g, ''));
+const clash = r => r.v === '가능' && /(불가합니다|불가능합니다|불가하며|불가능하며|불가하여|할 수 없습니다|될 수 없습니다|입찰을 진행해야|입찰 대상)/.test(r.body.split(/\n\s*\n|\n\s*[-*]/)[0].replace(/원칙적으로 불가[^.]*/g, ''));
 const sure = r => clash(r) ? { ...r, v: '확인 필요', key: '본문을 꼭 읽어 주세요' } : r;
 function banner(r) {
   const [c, st, mean] = VER[r.v], b = el('div', 'ban ' + c), t = el('div'), n = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); n.setAttribute('viewBox', '0 0 120 120'); n.setAttribute('role', 'img'); n.setAttribute('aria-label', '판정: ' + r.v);
