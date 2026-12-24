@@ -35,7 +35,7 @@ const RULES = `당신은 김해대학교 혁신사업단의 「사업비 지침 
 
 [답변 형식]
 1행: "판정: " 뒤에 가능 / 조건부 가능 / 불가 / 확인 필요 / 안내 중 하나만. 금액·절차·서류처럼 되고 안 되고를 묻는 질문이 아니면 안내.
-2행: "핵심: " 뒤에 질문의 답을 18자 이내로 한 번만. 마침표와 근거 번호는 붙이지 않음. 예) 핵심: 1인 5,000원까지 / 핵심: 등급별 30만~65만 원 / 핵심: 견적서 3부 필요 / 핵심: 상품권은 살 수 없음. 여기에 쓴 금액은 아래 본문에도 같은 숫자로 적음.
+2행: "핵심: " 뒤에 질문의 답을 18자 이내로 한 번만. 마침표와 근거 번호는 붙이지 않음. 금액을 묻는 질문이면 금액을 적고, '상이함'이나 '확인 필요'처럼 답이 없는 말은 쓰지 않음. 예) 핵심: 1인 5,000원까지 / 핵심: 등급별 30만~65만 원 / 핵심: 견적서 3부 필요 / 핵심: 상품권은 살 수 없음. 여기에 쓴 금액은 아래 본문에도 같은 숫자로 적음.
 3행부터: 결론을 한두 문장으로 먼저. 그다음 필요한 것만 짧은 목록으로(기준 금액, 필요 서류, 절차, 확인할 점). 전체는 보통 12줄 이내. 계산이 필요하면 식을 보임.
 근거 표시: 사실을 적은 문장 끝마다 [[G-Q15]]처럼 원문 번호를 붙임. 주어진 번호만 쓰고, 쪽수는 직접 적지 않음(화면이 번호를 쪽수로 바꿔 보여 줌).
 
@@ -203,7 +203,7 @@ function attach(d, s) { if (d.d !== 'J' || !/서식 \d/.test(d.t)) return; const
 // ---------- 찾아보기 ----------
 const VAL = ['0px', '26%', '48%'];
 function folder(g, i) {
-  const a = el('a', 'fold g' + g.g + ' n' + i), b = el('span', 'face'); a.href = '#g-' + g.id; a.dataset.id = g.id; const t = el('span', 'lip', g.name); t.style.marginLeft = VAL[i]; b.append(el('strong', '', g.num), el('span', '', g.note), art(g.id)); a.append(t, b); return a;
+  const a = el('a', 'fold g' + g.g + ' n' + i), b = el('span', 'face'); a.href = '#g-' + g.id; a.dataset.id = g.id; const t = el('span', 'lip', g.name); t.style.marginLeft = i ? `min(${VAL[i]}, calc(100% - ${i > 1 ? 178 : 130}px))` : '0'; b.append(el('strong', '', g.num), el('span', '', g.note), art(g.id)); a.append(t, b); return a;
 }
 // 물음이나 낱말에 맞는 안내장. 여러 안내장에 함께 있는 낱말은 조금만 센다
 function match(q) {
@@ -220,7 +220,7 @@ function findDraw() {
 function pickG(i) { $('rack').dataset.on = i; store.set('jichim-group', i); [...$('chips').children].forEach((b, k) => b.setAttribute('aria-pressed', k === i)); }
 function findType() {
   const v = $('ask').value.trim(), on = !!v, m = match(v).map(x => x.g), hits = m.length ? m : partial(v); $('find').classList.toggle('typing', on && hits.length > 0); $('find').classList.toggle('none', on && !hits.length); $('rest').hidden = on; $('found').hidden = !on;
-  document.querySelectorAll('.fold').forEach(a => a.classList.toggle('dim', on && !hits.some(g => g.id === a.dataset.id)));
+  document.querySelectorAll('#rack .fold').forEach(a => a.classList.toggle('dim', on && !hits.some(g => g.id === a.dataset.id)));
   $('askH').textContent = !on ? (AI ? '적는 동안 맞는 서류철만 남습니다. 문장으로 물으면 AI가 답합니다.' : '적는 동안 맞는 서류철만 남습니다.') : hits.length ? '맞는 서류철: ' + hits.map(g => g.name).join(', ') : '맞는 서류철이 없습니다. 아래 원문을 보거나 물어보세요.';
   if (!on) return; const ds = S.rank(v, 6), q = flat(v), fs = q.length > 1 ? FORMS.filter(f => flat(f.name).includes(q) || flat(f.no + '호') === q || (q.length > 2 && flat(f.text).includes(q))).slice(0, 5) : [], out = [], sec = (t, k, rows) => { const s = el('section', 'fbox'), u = el('ul', 'rows'); s.dataset.k = k; u.append(...rows); s.append(el('h2', '', t), u); out.push(s); };
   if (ds.length) sec('원문에서 찾은 곳', 'J', ds.map(d => row(d, DOC[d.d][0], false, v))); if (fs.length) sec('서식', 'F', formRows(fs)); if (!out.length) out.push(el('p', 'note', '맞는 원문이 없습니다. 다른 낱말로 바꿔 보세요.')); $('found').replaceChildren(...out);
@@ -370,7 +370,7 @@ async function ask(q, only = !AI, gid) {
   $('hello').hidden = true; $('new').hidden = false; $('in').value = ''; size(); if (!wide.matches && document.activeElement) document.activeElement.blur();
   const prev = turns.length ? turns[turns.length - 1].q : '', ds = S.pick(q, prev), t = { q, a: '', src: ds.map(d => d.id), only: !!only, gid };
   if (only) { t.src = S.rank(q, 8).map(d => d.id); t.note = t.src.length ? '질문과 가까운 원문입니다. 누르면 전문이 열립니다.' : '맞는 원문을 찾지 못했습니다. 다른 낱말로 찾아 보세요.'; turns.push(t); draw(t); $('main').append(t.el); top(t); save(); return; }
-  t.el = el('article', 'turn'); const c = el('div', 'ans'), a = el('div', 'a'), w = el('div', 'wait', `관련 원문 ${ds.length}곳을 찾아 읽고 있습니다. 보통 10초에서 30초쯤 걸립니다.`), pre = el('div', 'pre'), m = el('div'); pre.append(el('p', 'p', '기다리는 동안 먼저 볼 수 있습니다'), foundList(t.src.slice(0, 4))); a.append(w, pre, m); c.append(a); t.el.append(el('div', 'q', q), c); $('main').append(t.el); top(t);
+  t.el = el('article', 'turn'); const c = el('div', 'ans'), a = el('div', 'a'), w = el('div', 'wait', `관련 원문 ${ds.length}곳을 찾아 읽고 있습니다. 보통 5초에서 30초쯤 걸립니다.`), pre = el('div', 'pre'), m = el('div'); pre.append(el('p', 'p', '기다리는 동안 먼저 볼 수 있습니다'), foundList(t.src.slice(0, 4))); a.append(w, pre, m); c.append(a); t.el.append(el('div', 'q', q), c); $('main').append(t.el); top(t);
   const ctl = busy = new AbortController(), my = gen; $('main').setAttribute('aria-busy', 'true'); $('go').textContent = '멈춤'; $('find2').disabled = true;
   try {
     const fn = await claude.use('sample'); if (!fn) throw { code: 'none' };

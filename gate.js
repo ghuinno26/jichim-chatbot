@@ -15,7 +15,7 @@
   async function keep(code, key) { const { f, db } = await fire(); try { await soon(f.setDoc(f.doc(db, 'rooms', code, 'meta', 'jichim'), { key, at: new Date().toISOString() }), 12000); } catch (e) { throw Object.assign(new Error('write'), { status: e.code || e.message }); } }
   let file;
   async function open(key) { // 열쇠가 맞지 않으면 null
-    file = file || fetch('docs.enc?v=2').then(r => { if (!r.ok) throw new Error('file'); return r.arrayBuffer(); }); let b; try { b = new Uint8Array(await file); } catch (e) { file = null; throw e; }
+    file = file || fetch('docs.enc?v=3').then(r => { if (!r.ok) throw new Error('file'); return r.arrayBuffer(); }); let b; try { b = new Uint8Array(await file); } catch (e) { file = null; throw e; }
     try { const k = await crypto.subtle.importKey('raw', bytes(key), 'AES-GCM', false, ['decrypt']); return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, k, b.slice(12)))); } catch (e) { return null; }
   }
   window.unlock = async path => { const r = await fetch(path + '?v=1'); if (!r.ok) throw new Error('file'); const b = new Uint8Array(await r.arrayBuffer()), k = await crypto.subtle.importKey('raw', bytes(get(MINE)), 'AES-GCM', false, ['decrypt']); return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, k, b.slice(12))); };
