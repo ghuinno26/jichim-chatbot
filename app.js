@@ -22,6 +22,16 @@ const ART = {
   gyeyak: ['', 'M18 6h44l18 18v66H18z', 'M24 12h34v16h16v56H24z', 'M31 37h34v4H31zM31 47h34v4H31zM31 57h18v4H31zM60 61a9 9 0 1 1 0 18a9 9 0 1 1 0-18z'],
   sisang: ['M28 10h40v26a20 20 0 0 1-40 0z', 'M10 16h14v7h-7v6a10 10 0 0 0 10 10l3 7A18 18 0 0 1 10 29zM86 16H72v7h7v6a10 10 0 0 1-10 10l-3 7a18 18 0 0 0 20-17zM44 56h8v14h-8zM31 70h34v8H31zM24 78h48v9H24z', 'M48 18l4 8 9 1-7 6 2 9-8-4-8 4 2-9-7-6 9-1z'],
   yeobi: ['M20 8h56a8 8 0 0 1 8 8v50a8 8 0 0 1-8 8H20a8 8 0 0 1-8-8V16a8 8 0 0 1 8-8z', 'M20 74h14v13H20zM62 74h14v13H62z', 'M20 18h56v24H20zM20 55h11v8H20zM65 55h11v8H65z', 'M46 18h4v24h-4z'],
+  wongo: ['', 'M14 8h46l14 14v66H14z', 'M20 14h36v12h12v56H20z', 'M27 36h34v4H27zM27 46h34v4H27zM27 56h20v4H27zM78 40l10 8-26 32-13 6 3-14z'],
+  mentor: ['M30 12a13 13 0 1 1 0 26a13 13 0 1 1 0-26zM8 82V66a22 22 0 0 1 44 0v16z', 'M66 26a11 11 0 1 1 0 22a11 11 0 1 1 0-22zM48 82V72a18 18 0 0 1 36 0v10z', 'M22 58h16v4H22zM60 66h13v4H60z'],
+  yeongu: ['', 'M40 8a32 32 0 0 1 26 50l22 22-9 9-22-22A32 32 0 1 1 40 8z', 'M40 18a22 22 0 1 1 0 44a22 22 0 1 1 0-44z', 'M29 44h6v10h-6zM38 32h6v22h-6zM47 38h6v16h-6z'],
+  haengsa: ['M14 38l52-24v56L14 48z', 'M66 10h8v64h-8zM8 36h10v16H8zM24 52l12 5 5 25H30zM80 26l9-7 4 5-9 7zM81 39h12v6H81zM84 53l9 7-4 5-9-7z', 'M26 40l28-13v5L26 45z'],
+  capstone: ['M48 8a28 28 0 0 1 16 51v11H32V59A28 28 0 0 1 48 8z', 'M32 74h32v6H32zM36 83h24v6H36z', 'M44 34l-8-6 3-4 9 7 9-7 3 4-8 6v28h-8z'],
+  silseup: ['M12 60a36 36 0 0 1 72 0z', 'M42 16h12v30H42zM6 60h84v10H6zM26 74h44v8a22 8 0 0 1-44 0z', 'M22 52a28 24 0 0 1 12-19v20zM74 52a28 24 0 0 0-12-19v20z'],
+  bongsa: ['M48 34c-6-14-28-12-28 5 0 14 18 22 28 31 10-9 28-17 28-31 0-17-22-19-28-5z', 'M4 58h12l20 14h20a5 5 0 0 1 0 10H36h34l18-14 5 6-20 17H28L16 84H4z', 'M30 38a8 8 0 0 1 8-7v5a4 4 0 0 0-4 4z'],
+  daehoe: ['M48 34a24 24 0 1 1 0 48a24 24 0 1 1 0-48z', 'M20 8h18l12 24-12 4zM76 8H58L46 32l12 4z', 'M48 44l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z'],
+  yeonsu: ['M12 22c12-4 24-2 36 6v52c-12-8-24-10-36-6z', 'M84 22c-12-4-24-2-36 6v52c12-8 24-10 36-6z', 'M20 34c7-1 13 0 20 4v5c-7-4-13-5-20-4zM20 48c7-1 13 0 20 4v5c-7-4-13-5-20-4zM76 34c-7-1-13 0-20 4v5c7-4 13-5 20-4zM76 48c-7-1-13 0-20 4v5c7-4 13-5 20-4z'],
+  sanhak: ['M10 44l22-14v14l22-14v14h32v42H10z', 'M62 12h8l3 32H59zM76 12h8l3 32H73zM42 66h14v20H42z', 'M18 54h12v8H18zM36 54h12v6H36zM64 54h14v8H64z'],
   ginyeom: ['M16 32h64l-4 55H20z', 'M30 42V26a18 18 0 0 1 36 0v16h-6V26a12 12 0 0 0-24 0v16z', 'M34 52h28v20H34z', 'M40 60h16v4H40z']
 };
 const art = id => svg('0 0 96 96', (ART[id] || []).map((d, i) => [d, ['m', 'k', 'w', 'm'][i]]), 'art');
@@ -149,11 +159,16 @@ function body(d) {
   flush(); return t;
 }
 function tag(d, short) { const t = el('span', 'tag', short ? d.p + '쪽' : label(d)); t.dataset.k = d.d; return t; }
+const STOP = /^(있습니다|없습니다|합니다|됩니다|않습니다|반드시|그리고|경우|이상|이하|이내|기준|필요|따로|비용|지급|사업)$/, words = t => [...new Set(t.replace(TOK, ' ').split(/[^가-힣A-Za-z0-9]+/).map(w => w.replace(/(합니다|됩니다|입니다|습니다|하세요)$/, '').replace(/(이라면|이면|하면|으로|에서|에게|까지|부터|이나|은|는|이|가|을|를|의|도|로|에|과|와|만)$/, '')).filter(w => w.length > 1 && !STOP.test(w) && !/^\d+$/.test(w)))];
+function nearest(t, hl) {
+  if (hl.length > 220) return []; const L = [...t.querySelectorAll('p:not(.tip),tr')].map(n => [n, flat(n.textContent), n.tagName === 'TR' ? flat(n.firstChild.textContent) : '']), W = words(hl).map(w => [w.toLowerCase(), L.filter(l => l[1].includes(w.toLowerCase())).length]).filter(w => w[1]);
+  const pts = L.map(([n, f, c]) => { const m = W.filter(w => f.includes(w[0])); return [n, m.reduce((a, w) => a + w[0].length / w[1] + (c && c.includes(w[0]) ? 2 : 0), 0), m.length + m.filter(w => c && c.includes(w[0])).length]; }).filter(x => x[2] > 1 || x[1] >= 2).sort((a, b) => b[1] - a[1]); return pts.length ? [pts[0][0]] : [];
+}
 function card(d, hl) {
   const s = el('section', 'src'), r = el('div', 'dlrow'), t = body(d); r.append(btn('ghost sm', '원본 쪽 보기', () => pageView(d.d, parseInt(d.p, 10))));
   if (hl) { // 근거 문장과 같은 금액이 적힌 줄에 형광펜. 표는 첫 칸 이름까지 맞는 줄이 있으면 그 줄만
     const A = amts(hl), F = flat(hl), all = A.size ? [...t.querySelectorAll('p:not(.tip),tr')].filter(n => [...amts(n.textContent)].some(a => A.has(a))) : [], named = n => n.tagName === 'TR' && n.firstChild.textContent.split(/\s*(?:및|[·,/(]|\))\s*/).some(w => flat(w).length > 1 && F.includes(flat(w))), some = all.some(named);
-    all.forEach(n => { if (n.tagName !== 'TR' || !some || named(n)) n.classList.add('hit'); });
+    all.forEach(n => { if (n.tagName !== 'TR' || !some || named(n)) n.classList.add('hit'); }); if (!all.length) { const tip = A.size ? [...t.querySelectorAll('p.tip')].filter(n => [...amts(n.textContent)].some(a => A.has(a))) : []; (tip.length ? tip : nearest(t, hl)).forEach(n => n.classList.add('hit')); }
   }
   s.append(tag(d), el('h3', '', d.t.replace(/·/g, '\u2060·')), el('p', 'p', d.path), r, t); attach(d, s); return s;
 }
@@ -217,22 +232,39 @@ function folder(g, i) {
 // 물음이나 낱말에 맞는 안내장. 여러 안내장에 함께 있는 낱말은 조금만 센다
 function match(q) {
   const f = flat(q).replace(/(강의|특강)(자료|교안|계획서|노트)/g, '|'), all = GD.map(g => [flat(g.name), ...g.kw.split(' ')]);
-  return GD.map((g, i) => { let left = f, s = 0; for (const k of [...new Set(all[i])].sort((a, b) => b.length - a.length)) if (left.includes(k)) { left = left.split(k).join('|'); s += k.length / all.filter(a => a.includes(k)).length; } return { g, s }; }).filter(x => x.s >= .9).sort((a, b) => b.s - a.s);
+  return GD.map((g, i) => { let left = f, s = 0; for (const k of [...new Set(all[i])].sort((a, b) => b.length - a.length)) if (k === '업체' ? /(?<!산)업체/.test(left) : left.includes(k)) { left = left.split(k).join('|'); s += k.length / all.filter(a => a.includes(k)).length; } return { g, s }; }).filter(x => x.s >= .9).sort((a, b) => b.s - a.s);
 }
 const partial = q => { const w = flat(q); return w.length < 2 ? [] : GD.filter(g => (g.name + ' ' + g.kw).split(' ').some(k => k.startsWith(w) || flat(g.name).includes(w))); };
+// 자주 찾는 낱말의 바로 답. 한 글자 낱말은 따로 떨어져 있을 때만 맞는 것으로 본다
+function quick(v) { // '='이 붙은 말은 그 말만 적었을 때 맞는다. 긴 말부터 맞춰 보고, 맞은 말은 지워 다른 답에 또 걸리지 않게 한다
+  const f = flat(v), low = v.toLowerCase(), ws = low.split(/[\s,?.]+/).map(w => w.length > 1 ? w.replace(/(이랑|에서|으로|은|는|이|가|을|를|도|로|에|값|비)$/, '') : w).concat(low.split(/\s+/)); let left = f;
+  const has = k => k[0] === '=' ? f === k.slice(1) : k.length > 1 ? left.includes(k) : ws.includes(k), pts = new Map();
+  META.quick.flatMap(x => x.k.split(' ').map(k => [k, x])).sort((a, b) => b[0].length - a[0].length).forEach(([k, x]) => { if (!has(k)) return; pts.set(x, Math.max(pts.get(x) || 0, k.length)); if (k.length > 1) left = left.split(k).join('|'); });
+  const l = [...pts].sort((a, b) => b[1] - a[1]).map(o => o[0]); if (l.length || match(v).length) return l.slice(0, 3);
+  if (f.length > 1) { const p = META.quick.filter(x => x.k.split(' ').some(k => k.startsWith(f))); if (p.length) return p.slice(0, 3); }
+  const no = META.none.filter(has).sort((a, b) => b.length - a.length)[0]; return no ? [{ n: no.toUpperCase(), v: '확인 필요', t: '두 문서에 적힌 기준이 없습니다. 쓰기 전에 사업관리팀에 확인하세요.', s: [] }] : [];
+}
+function quickCard(x) {
+  const c = el('article', 'qa ' + VER[x.v][0]), h = el('div', 'qh'), n = el('div', 'qn'); h.append(el('b', '', x.v), el('h3', '', x.n)); c.append(h, el('p', '', x.t));
+  x.s.forEach(i => { const d = S.byId.get(i), b = btn('cite', (d.d === 'G' ? '가이드라인 ' : '지침 ') + d.p + '쪽', () => src1(i, x.t)); b.dataset.k = d.d; n.append(b); });
+  const g = x.g && GD.find(y => y.id === x.g), f = x.f && form(x.f); if (g) { const a = el('a', 'qgo', g.name + ' 안내장'); a.href = '#g-' + g.id; n.append(a); } if (f) n.append(get(x.f)); if (n.children.length) c.append(n); return c;
+}
+// '노트북'처럼 낱말만 적었는지
+const noun = v => v.length < 16 && !/[?？]|(요|까|되나|하나|있나|없나|는지|인지|은지|니다|한다|된다|줘|죠|돼|되니|하니|인가|는가)$/.test(v.trim());
 function findDraw() {
-  GD.length && $('rack').replaceChildren(...META.groups.map((t, i) => { const d = el('div', 'col'); d.append(el('h2', '', t), ...GD.filter(g => g.g === i).map(folder)); return d; }));
+  GD.length && $('rack').replaceChildren(...META.groups.slice(0, 4).map((t, i) => { const d = el('div', 'col'); d.append(el('h2', '', t), ...GD.filter(g => g.g === i && !g.sub).map(folder)); return d; }));
   $('chips').replaceChildren(...META.short.map((t, i) => { const b = btn('g' + i, t, () => pickG(i)); b.setAttribute('aria-pressed', i === 0); return b; })); pickG(store.get('jichim-group', 1));
+  $('subs').replaceChildren(...GD.filter(g => g.sub).map(g => { const a = el('a', 'sub g' + g.g), t = el('span'); a.href = '#g-' + g.id; a.dataset.id = g.id; t.append(el('strong', '', g.name), el('span', '', g.num)); a.append(art(g.id), t); return a; }));
   $('more').replaceChildren(...META.more.map(([t, id]) => btn('pill', t, () => src1(id))));
   $('steps').replaceChildren(...META.steps.map(([t, d, no], i) => { const s = el('div', 'step'), h = el('div', 'h'), f = form(no); h.append(el('b', '', i + 1), el('strong', '', t)); s.append(h, el('span', '', d)); if (f) s.append(no === '21' || no === '22' ? btn('get2', '작성 예시 보기', () => preview(f)) : dl('서식 ' + no + '호 받기', 'f/' + no + '.enc', f.file, HWP, 'get2')); return s; }));
 }
-function pickG(i) { $('rack').dataset.on = i; store.set('jichim-group', i); [...$('chips').children].forEach((b, k) => b.setAttribute('aria-pressed', k === i)); }
+function pickG(i) { $('find').dataset.on = i; store.set('jichim-group', i); [...$('chips').children].forEach((b, k) => b.setAttribute('aria-pressed', k === i)); }
 function findType() {
-  const v = $('ask').value.trim(), on = !!v, m = match(v).map(x => x.g), hits = m.length ? m : partial(v); $('find').classList.toggle('typing', on && hits.length > 0); $('find').classList.toggle('none', on && !hits.length); $('rest').hidden = on; $('found').hidden = !on;
-  document.querySelectorAll('#rack .fold').forEach(a => a.classList.toggle('dim', on && !hits.some(g => g.id === a.dataset.id)));
-  $('askH').textContent = !on ? (AI ? '적는 동안 맞는 서류철만 남습니다. 문장으로 물으면 AI가 답합니다.' : '적는 동안 맞는 서류철만 남습니다.') : hits.length ? '맞는 서류철: ' + hits.map(g => g.name).join(', ') : '맞는 서류철이 없습니다. 아래 원문을 보거나 물어보세요.';
-  if (!on) return; const ds = S.rank(v, 6), q = flat(v), fs = q.length > 1 ? FORMS.filter(f => flat(f.name).includes(q) || flat(f.no + '호') === q || (q.length > 2 && flat(f.text).includes(q))).slice(0, 5) : [], out = [], sec = (t, k, rows) => { const s = el('section', 'fbox'), u = el('ul', 'rows'); s.dataset.k = k; u.append(...rows); s.append(el('h2', '', t), u); out.push(s); };
-  if (ds.length) sec('원문에서 찾은 곳', 'J', ds.map(d => row(d, DOC[d.d][0], false, v))); if (fs.length) sec('서식', 'F', formRows(fs)); if (!out.length) out.push(el('p', 'note', '맞는 원문이 없습니다. 다른 낱말로 바꿔 보세요.')); $('found').replaceChildren(...out);
+  const v = $('ask').value.trim(), on = !!v; $('askX').hidden = !on; const m = match(v).map(x => x.g), hits = m.length ? m : partial(v), qs = on ? quick(v) : []; $('quick').replaceChildren(...qs.map(quickCard)); $('quick').hidden = !qs.length; $('find').classList.toggle('typing', on && hits.length > 0); $('find').classList.toggle('none', on && !hits.length); $('rest').hidden = on; $('found').hidden = !on;
+  document.querySelectorAll('#rack .fold,#subs .sub').forEach(a => a.classList.toggle('dim', on && !hits.some(g => g.id === a.dataset.id)));
+  $('askH').textContent = !on ? (AI ? '낱말은 바로 답하고, 문장은 AI가 답합니다.' : '적는 동안 맞는 서류철만 남습니다.') : qs.length ? '바로 답을 찾았습니다. 더 알고 싶으면 묻기를 누르세요.' : hits.length ? '맞는 서류철: ' + hits.map(g => g.name).join(', ') : '맞는 서류철이 없습니다. 아래 원문을 보거나 물어보세요.';
+  if (!on) return; const q = flat(v), hitT = d => flat(d.t).includes(q) ? 0 : 1, ds = S.rank(v, 6).sort((a, b) => hitT(a) - hitT(b)), fs = q.length > 1 ? FORMS.filter(f => flat(f.name).includes(q) || flat(f.no + '호') === q || (q.length > 2 && flat(f.text).includes(q))).slice(0, 5) : [], out = [], sec = (t, k, rows) => { const s = el('section', 'fbox'), u = el('ul', 'rows'); s.dataset.k = k; u.append(...rows); s.append(el('h2', '', t), u); out.push(s); };
+  if (ds.length) sec('원문에서 찾은 곳', 'J', ds.map(d => row(d, DOC[d.d][0], false, v))); if (fs.length) sec('서식', 'F', formRows(fs)); if (!out.length && !qs.length) out.push(el('p', 'note', '맞는 원문이 없습니다. 다른 낱말로 바꿔 보세요.')); $('found').replaceChildren(...out);
 }
 
 // ---------- 안내장 ----------
@@ -247,41 +279,59 @@ function moneyIn(id, name, c, fn) {
   r.append(i, el('span', '', '원')); q.append(...c.quick.map(n => btn('pill', easy(n), () => put(n)))); d.append(lb, r, e, q); setTimeout(() => put(c.start)); return d;
 }
 function result() { const b = el('div', 'res'), t = el('div', 'rt'), n = el('div', 'rn'), h = el('div', 'rh'); b.setAttribute('aria-live', 'polite'); b.append(t, n, h); return { b, set(a, x, c) { t.textContent = a; n.textContent = x; n.classList.toggle('long', x.length > 11); h.textContent = c; } }; }
+// 강사료·자문료는 기타소득세 8.8%를 떼고 준다(지침 60쪽 강의 확인서 문구)
+function netLine() { const b = btn('net', null, () => src1('J-64', '8.8% 125,000원')); return { b, set(n) { b.hidden = !n; if (!n) return; const t = n >= 125000 ? Math.floor(n * .08 / 10) * 10 + Math.floor(n * .008 / 10) * 10 : 0; b.replaceChildren(el('span', '', t ? '세금 8.8%(' + won(t) + '원)를 떼고 ' : '125,000원 미만이라 세금을 떼지 않습니다'), t ? el('strong', '', won(n - t) + '원 입금') : '', tag(S.byId.get('J-64'), true)); } }; }
 function table(head, rows) { const s = el('div', 'scroll'), t = el('table', 'lim'); if (head) { const r = el('tr'); head.forEach(c => r.append(el('th', '', c))); t.append(r); } rows.forEach(x => { const r = el('tr'); x.forEach((c, i) => r.append(el(i ? 'td' : 'th', '', c))); t.append(r); }); s.append(t); return s; }
 const warn = (text, id) => { const b = btn('alert', null, () => src1(id, text)); b.append(el('span', '', text), tag(S.byId.get(id), true)); return b; };
 const CALC = {
-  grade(c, box) { let a = 0, g = 1, h = 2; const r = result(), bar = el('div', 'bar2'), x = el('i'), y = el('i'), cap = el('div', 'cap'), hold = el('div'); bar.append(x, y); r.b.append(bar, cap);
-    const upd = () => { const [n, , first, more, max] = c.sets[a].opts[g], raw = first + more * (h - 1), t = Math.min(raw, max), rest = t - first; r.set(n + (c.sets[a].t === '민간 강사' ? '등급 ' : ' ') + h + '시간이면', won(t) + '원', h === 1 ? '첫 1시간 금액입니다' : raw > max ? '더 길어져도 상한액까지만 줄 수 있습니다' : a ? '1시간 ' + won(first) + '원의 1.5배까지' : '첫 1시간 ' + won(first) + '원 + 나머지 ' + (h - 1) + '시간 ' + won(rest) + '원'); x.style.width = first / max * 100 + '%'; y.style.width = rest / max * 100 + '%'; cap.textContent = '상한액 ' + won(max) + '원'; };
+  grade(c, box) { let a = 0, g = 1, h = 2; const r = result(), nt = netLine(), bar = el('div', 'bar2'), x = el('i'), y = el('i'), cap = el('div', 'cap'), hold = el('div'); bar.append(x, y); r.b.append(bar, cap);
+    const upd = () => { const [n, , first, more, max] = c.sets[a].opts[g], raw = first + more * (h - 1), t = Math.min(raw, max), rest = t - first; r.set(n + (c.sets[a].t === '민간 강사' ? '등급 ' : ' ') + h + '시간이면', won(t) + '원', h === 1 ? '첫 1시간 금액입니다' : raw > max ? '더 길어져도 상한액까지만 줄 수 있습니다' : a ? '1시간 ' + won(first) + '원의 1.5배까지' : '첫 1시간 ' + won(first) + '원 + 나머지 ' + (h - 1) + '시간 ' + won(rest) + '원'); x.style.width = first / max * 100 + '%'; y.style.width = rest / max * 100 + '%'; cap.textContent = '상한액 ' + won(max) + '원'; nt.set(t); };
     const opts = () => { hold.replaceChildren(seg(c.sets[a].opts.map(o => [a ? o[0] : o[0] + '등급', o[1]]), g, i => { g = i; upd(); }, a ? 'four' : 'three')); upd(); };
-    box.append(seg(c.sets.map(s => s.t), 0, i => { a = i; g = i ? 2 : 1; opts(); }, 'plain'), hold, el('p', 'lb', '강의 시간'), seg(['1시간', '2시간', '3시간', '4시간'], 1, i => { h = i + 1; upd(); }, 'solid'), r.b); opts(); },
-  rate(c, box) { let g = 0, h = 10; const r = result(), upd = () => { const [n, , u] = c.opts[g]; r.set(n.slice(0, 2) + ' 강사 ' + h + '시간이면', won(u * h) + '원', '1시간 ' + won(u) + '원 × ' + h + '시간'); }; box.append(seg(c.opts.map(o => [o[0], o[1]]), 0, i => { g = i; upd(); }, 'three'), numIn('c1', '강의 시간', 10, '시간', v => { h = v; upd(); }, 500), r.b); upd(); },
-  pick(c, box) { let g = 0, p = false; const r = result(), l = el('label', 'tick'), i = el('input'), upd = () => { const a = c.opts[g][2]; r.set(c.opts[g][0] + '등급이면', won(a + (p ? c.plus[1] : 0)) + '원', p ? '자문비 ' + won(a) + '원 + 실기 포함 ' + won(c.plus[1]) + '원' : '자문비 기준 금액입니다'); }; i.type = 'checkbox'; i.onchange = () => { p = i.checked; upd(); }; l.append(i, el('span', '', c.plus[0])); box.append(seg(c.opts.map(o => [o[0] + '등급', o[1]]), 0, k => { g = k; upd(); }, 'three'), l, r.b); upd(); },
-  people(c, box) { const n = c.rows.map(x => x[2]), r = result(), w = el('div', 'nums'), upd = () => r.set('모두 ' + won(n.reduce((a, b) => a + b, 0)) + '명이면', won(c.rows.reduce((s, x, i) => s + x[1] * n[i], 0)) + '원', c.rows.map((x, i) => n[i] ? (c.rows.length > 1 ? x[0] + ' ' : '1인 ') + won(x[1]) + '원 × ' + won(n[i]) + '명' : '').filter(Boolean).join(' + ') || '인원을 넣어 주세요'); c.rows.forEach((x, i) => w.append(numIn('c' + i, x[0], x[2], '명', v => { n[i] = v; upd(); }))); box.append(w, r.b); upd(); },
+    box.append(seg(c.sets.map(s => s.t), 0, i => { a = i; g = i ? 2 : 1; opts(); }, 'plain'), hold, el('p', 'lb', '강의 시간'), seg(['1시간', '2시간', '3시간', '4시간'], 1, i => { h = i + 1; upd(); }, 'solid'), r.b); r.b.append(nt.b); opts(); },
+  rate(c, box) { let g = 0, h = 10; const r = result(), nt = netLine(), upd = () => { const [n, , u] = c.opts[g]; r.set(n.slice(0, 2) + ' 강사 ' + h + '시간이면', won(u * h) + '원', '1시간 ' + won(u) + '원 × ' + h + '시간'); nt.set(g < 2 ? u * h : 0); }; box.append(seg(c.opts.map(o => [o[0], o[1]]), 0, i => { g = i; upd(); }, 'three'), numIn('c1', '강의 시간', 10, '시간', v => { h = v; upd(); }, 500), r.b); r.b.append(nt.b); upd(); },
+  pick(c, box) { let g = 0, p = false; const r = result(), nt = netLine(), upd = () => { const [n, , a] = c.opts[g], t = a + (p && c.plus ? c.plus[1] : 0); r.set(n + (/등급$/.test(n) ? '이면' : ''), won(t) + '원', p ? '기준 ' + won(a) + '원 + 실기 포함 ' + won(c.plus[1]) + '원' : /학생/.test(n) ? '5회 이상 했을 때 금액입니다' : c.how || '등급 기준 금액입니다'); nt.set(!c.tax || c.tax.includes(g) ? t : 0); };
+    box.append(seg(c.opts.map(o => [o[0], o[1]]), 0, k => { g = k; upd(); }, c.opts.length > 3 ? 'four' : 'three')); if (c.plus) { const l = el('label', 'tick'), i = el('input'); i.type = 'checkbox'; i.onchange = () => { p = i.checked; upd(); }; l.append(i, el('span', '', c.plus[0])); box.append(l); } box.append(r.b); r.b.append(nt.b); upd(); },
+  pages(c, box) { let k = 0, f = 0, n = c.start; const r = result(), hold = el('div'), upd = () => { const [, , per, u] = c.opts[k], a4 = n / per, w = Math.floor(a4 * c.unit * c.fix[f][1] / 1000) * 10; r.set(c.opts[k][0] + ' ' + won(n) + u + '이면', c.fix[f][1] ? won(w) + '원' : '지급하지 않음', c.fix[f][1] ? 'A4 ' + (Math.round(a4 * 10) / 10) + '면 × ' + won(c.unit) + '원' + (c.fix[f][1] < 100 ? ' × ' + c.fix[f][1] + '%' : '') + (a4 > c.max ? '. 1인 1주 한도 ' + c.max + '매를 넘습니다' : '') : '30% 미만으로 고친 원고입니다'); r.b.classList.toggle('over', a4 > c.max || !c.fix[f][1]); };
+    const put = () => { hold.replaceChildren(numIn('c1', '분량', n, c.opts[k][3], v => { n = v; upd(); }, 999)); upd(); }; box.append(seg(c.opts.map(o => [o[0], o[1]]), 0, i => { k = i; put(); }, 'three'), hold, el('p', 'lb', '원고 상태'), seg(c.fix.map(x => x[0]), 0, i => { f = i; upd(); }, 'solid'), r.b); put(); },
+  uses(c, box) { const d = el('div', 'uses'), own = c.rows.filter(x => x[1]), etc = c.rows.filter(x => !x[1]); own.forEach(([n, id]) => { const g = GD.find(x => x.id === id), a = el('a', 'use g' + g.g), t = el('span'); a.href = '#g-' + id; t.append(el('strong', '', n), el('span', '', g.num)); a.append(art(id), t); d.append(a); }); box.append(d); if (etc.length) { const p = el('div', 'etc'); p.append(el('strong', '', '이런 것도 됩니다'), el('span', '', etc.map(x => x[0]).join(', '))); box.append(p); } },
+  people(c, box) { const n = c.rows.map(x => x[2]), r = result(), w = el('div', 'nums'), upd = () => r.set('모두 ' + won(n.reduce((a, b) => a + b, 0)) + '명이면', won(c.rows.reduce((s, x, i) => s + x[1] * n[i], 0)) + '원', c.rows.map((x, i) => n[i] ? (c.rows.length > 1 ? x[0] + ' ' : '1인 ') + won(x[1]) + '원 × ' + won(n[i]) + '명' : '').filter(Boolean).join(' + ') || '인원을 넣어 주세요'); c.rows.forEach((x, i) => w.append(numIn('c' + i, x[0], x[2], '명', v => { n[i] = v; upd(); }))); box.append(w, r.b); if (c.table) box.append(table(c.head, c.table)); upd(); },
   amount(c, box) { const r = result(), al = el('div'); box.append(moneyIn('c1', c.unit || '구매 금액', c, v => { const t = c.tiers.filter(x => v >= x[0]).pop(); r.set(v ? easy(v) + '이면' : '금액을 넣어 주세요', v ? t[1] : '-', v ? t[2] : ''); r.b.classList.toggle('over', !!c.unit && v > 50000); al.replaceChildren(...(c.alert && v >= c.alert[0] ? [warn(c.alert[1], c.alert[2])] : [])); }), r.b, al); },
   contract(c, box) { let k = box.at || 0, v = c.start; const r = result(), upd = () => { const [n, max] = c.kinds[k], ok = v <= max, st = c.stamp.find(s => s[0] === null || v <= s[0])[1]; r.set(v ? n + ' ' + easy(v) + '이면' : '금액을 넣어 주세요', v ? (ok ? '수의계약 한도 안' : '입찰') : '-', v ? '수의계약 한도 ' + won(max) + '원, 수입인지 ' + (st ? won(st) + '원' : '필요 없음') : ''); r.b.classList.toggle('over', !!v && !ok); }; box.append(seg(c.kinds.map(x => x[0]), k, i => { k = i; upd(); if (box.pick) box.pick(i); }, 'solid'), moneyIn('c1', '계약 금액', c, x => { v = x; upd(); }), r.b); },
-  table(c, box) { box.append(table(c.head, c.rows)); },
+  table(c, box) { box.append(table(c.head, c.rows)); if (!c.tax) return; const r = result(); // 시상금: 사업단이 정한 필요경비 80% 기준
+    box.append(el('h2', 'hs', '세금을 떼면 얼마인가요?'), moneyIn('c1', '한 사람이 받는 금액', c.tax, v => { const t = v > 250000 ? Math.floor(v * .04 / 10) * 10 + Math.floor(v * .004 / 10) * 10 : 0; r.set(v ? easy(v) + '이면' : '금액을 넣어 주세요', v ? won(v - t) + '원' : '-', v ? (t ? '세금 ' + won(t) + '원(4.4%)을 뗀 금액입니다' : '25만원 이하라 세금을 떼지 않습니다') : ''); }), r.b, warn('지침 원문에는 없고, 필요경비를 80%로 보기로 협의한 사업단 기준입니다.', c.tax.src)); },
   km(c, box) { const r = result(), f = v => r.set('왕복 ' + won(v) + 'km를 달리면', won(Math.round(v / c.per * c.won)) + '원', won(v) + 'km ÷ ' + c.per + 'km × ' + won(c.won) + '원'); box.append(table(c.head, c.rows), el('h2', 'hs', '자가용 기름값'), numIn('c1', '왕복 운행거리', c.start, 'km', f, 3000), r.b); f(c.start); }
 };
+// 한 행사에 여러 비목을 쓰면 서류를 한 목록으로 합친다. 같은 서식이나 같은 이름은 한 번만 센다
+const WITH = ['teukgang', 'dagwa', 'sikdae', 'jaeryo', 'sisang', 'ginyeom'], EVENT = [...WITH, 'gangui', 'jamun', 'mentor', 'haengsa', 'capstone', 'silseup', 'bongsa', 'daehoe', 'yeonsu', 'sanhak'], SAME = ['01', '02', '03', '04', '06', '08', '14', '15'];
+function merged(g, k, more) {
+  const bare = n => flat(n.replace(/\(.*?\)|원본/g, '')), out = g.docs[k].s.map(([t, d, l], a) => ({ t, d, l: l.map(([n, no], b) => ({ n, no, id: k + '-' + a + '-' + b })) }));
+  for (const id of more) { const o = GD.find(x => x.id === id); o.docs[0].s.forEach(([t, d, l]) => {
+    let st = out.find(x => x.t === t); if (!st) { st = { t, d, l: [] }; const n = out.findIndex(x => x.t === '완료'); out.splice(t === '계획' ? 0 : n < 0 ? out.length : n, 0, st); }
+    l.forEach(([n, no]) => { const was = st.l.find(x => (no && no === x.no && SAME.includes(no)) || bare(x.n) === bare(n)); if (was) { if (/해당할 때|있을 때/.test(was.n)) was.n = n; } else st.l.push({ n, no, id: 'w-' + id + '-' + t + '-' + bare(n), from: o }); }); }); }
+  return out;
+}
 function guideDraw(g) {
   cur = g; const all = store.get(CHK, {}), mine = all[g.id] || {}, put = () => { all[g.id] = mine; store.set(CHK, all); }; let k = g.docs[mine.set] ? mine.set : 0; const pick = i => { k = mine.set = i; put(); draw(); };
-  $('gBar').replaceChildren(btn('backb', '찾아보기', () => nav('find')), el('span', '', META.groups[g.g]));
+  $('gBar').replaceChildren(btn('backb', '찾아보기', () => nav('find')), el('span', '', META.groups[g.g]), btn('jump', '필요한 서류 보기', () => $('gDocsH').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start' })));
   $('gTabs').replaceChildren(...GD.filter(x => x.g === g.g).map(x => { const a = el('a', 'gt', x.name); a.href = '#g-' + x.id; if (x === g) a.setAttribute('aria-current', 'page'); return a; }));
   $('gFold').className = 'gfold g' + g.g; $('gTabs').className = 'gtabs g' + g.g; const L = el('section', 'gl'), R = el('section', 'gr'), src = el('p', 'lead', g.lead + ' ');
   (g.calc.sets ? g.calc.sets.map(s => s.src).reverse() : [g.calc.src]).forEach(i => src.append(cite(i), ' ')); L.append(el('h1', '', g.calc.q), src); const cb = el('div', 'calc'); cb.pick = pick; cb.at = k; CALC[g.calc.type](g.calc, cb); L.append(cb);
   const nt = el('div', 'notes'); nt.append(...g.notes.map(([t, id]) => { const b = btn('', null, () => src1(id, t)); b.append(el('span', '', t), tag(S.byId.get(id))); return b; })); L.append(el('h2', 'hs', '놓치기 쉬운 점'), nt);
-  const head = el('div', 'rhead'), h = el('div'), cnt = el('p', 'lead'), act = el('div', 'acts'), holder = el('div'), gd = el('div'); gd.id = 'gDocs'; h.append(el('h2', '', '필요한 서류'), cnt);
+  const head = el('div', 'rhead'); head.id = 'gDocsH'; const h = el('div'), cnt = el('p', 'lead'), act = el('div', 'acts'), holder = el('div'), gd = el('div'); gd.id = 'gDocs'; h.append(el('h2', '', '필요한 서류'), cnt);
   const draw = () => {
-    const set = g.docs[k], items = []; holder.textContent = ''; if (set.d) holder.append(el('p', 'lead', set.d));
-    set.s.forEach(([t, d, list], a) => { const st = el('div', 'stage'), s1 = el('div'), s2 = el('div'); s1.append(el('strong', '', t), el('span', '', d)); list.forEach(([n, no], b) => { const id = k + '-' + a + '-' + b, r = el('div', 'item'), l = el('label'), i = el('input'); i.type = 'checkbox'; i.checked = !!mine[id]; items.push(i); i.onchange = () => { if (i.checked) mine[id] = 1; else delete mine[id]; put(); count(); }; l.append(i, el('span', '', n)); r.append(l); const f = no && get(no); if (f) r.append(f); s2.append(r); }); st.append(s1, s2); holder.append(st); });
-    const count = () => { const n = items.filter(i => i.checked).length, w = set.t && g.calc.type === 'contract' ? set.t + ' 계약, ' : ''; cnt.textContent = w + (n ? items.length + '가지 가운데 ' + n + '가지를 챙겼습니다' : items.length + '가지입니다. 챙긴 것을 눌러 표시하세요'); reset.hidden = !n; }; count();
+    const set = g.docs[k], items = [], on = more(); holder.textContent = ''; if (set.d) holder.append(el('p', 'lead', set.d));
+    merged(g, k, on).forEach(({ t, d, l: list }) => { const st = el('div', 'stage'), s1 = el('div'), s2 = el('div'); s1.append(el('strong', '', t), el('span', '', d)); list.forEach(({ n, no, id, from }) => { const r = el('div', 'item'), l = el('label'), i = el('input'), x = el('span', '', n); i.type = 'checkbox'; i.checked = !!mine[id]; items.push(i); i.onchange = () => { if (i.checked) mine[id] = 1; else delete mine[id]; put(); count(); }; if (from) x.append(' ', el('i', 'by g' + from.g, from.name)); l.append(i, x); r.append(l); const f = no && get(no); if (f) r.append(f); s2.append(r); }); st.append(s1, s2); holder.append(st); });
+    const count = () => { const n = items.filter(i => i.checked).length, w = set.t && g.calc.type === 'contract' ? set.t + ' 계약, ' : on.length ? names(on) + '까지 합쳐 ' : ''; cnt.textContent = w + (n ? items.length + '가지 가운데 ' + n + '가지를 챙겼습니다' : items.length + '가지입니다. 챙긴 것을 눌러 표시하세요'); reset.hidden = !n; }; count();
   };
-  const text = () => g.name + (g.docs[k].t ? ' (' + g.docs[k].t + ')' : '') + ' 필요한 서류\n' + g.docs[k].s.map(([t, d, l]) => '\n[' + t + '] ' + d + '\n' + l.map(([n, no]) => '- ' + n + (no ? ' (서식 ' + no + '호)' : '')).join('\n')).join('\n') + '\n\n예산 청구서는 돈을 쓰기 전에 승인받습니다.\n근거: 김해대학교 업무처리지침(2025.11.) ' + g.src.filter(i => i[0] === 'J').map(i => S.byId.get(i).p + '쪽').join(', ');
-  const reset = btn('ghost', '표시 지우기', () => { for (const x in mine) if (x.startsWith(k + '-')) delete mine[x]; put(); draw(); });
+  const more = () => EVENT.includes(g.id) ? (mine.more || []).filter(i => i !== g.id && WITH.includes(i)) : [], names = on => [g.name, ...on.map(i => GD.find(x => x.id === i).name)].join(', ');
+  const text = () => names(more()) + (g.docs[k].t ? ' (' + g.docs[k].t + ')' : '') + ' 필요한 서류\n' + merged(g, k, more()).map(({ t, d, l }) => '\n[' + t + '] ' + d + '\n' + l.map(({ n, no }) => '- ' + n + (no ? ' (서식 ' + no + '호)' : '')).join('\n')).join('\n') + '\n\n예산 청구서는 돈을 쓰기 전에 승인받습니다.\n근거: 김해대학교 업무처리지침(2025.11.) ' + [...new Set([g, ...more().map(i => GD.find(x => x.id === i))].flatMap(x => x.src).filter(i => i[0] === 'J').map(i => S.byId.get(i).p + '쪽'))].join(', ');
+  const reset = btn('ghost', '표시 지우기', () => { for (const x in mine) if (x.startsWith(k + '-') || x.startsWith('w-')) delete mine[x]; put(); draw(); });
   act.append(reset, btn('ghost', '목록 복사', b => copy(text(), b, '목록 복사')), btn('ghost', '인쇄', () => print())); head.append(h, act); R.append(head);
-  if (g.docs.length > 1) (g.calc.type === 'contract' ? el('div') : gd).append(seg(g.docs.map(d => d.t), k, pick, 'plain')); gd.append(holder); R.append(gd); draw();
+  if (g.docs.length > 1) (g.calc.type === 'contract' ? el('div') : gd).append(seg(g.docs.map(d => d.t), k, pick, 'plain')); if (EVENT.includes(g.id)) { const w = el('div', 'with'); w.append(el('span', '', '같이 쓰는 비목'), ...WITH.filter(i => i !== g.id).map(i => { const o = GD.find(x => x.id === i), b = btn('wb g' + o.g, o.name, () => { const l = more(); mine.more = l.includes(i) ? l.filter(x => x !== i) : [...l, i]; put(); b.setAttribute('aria-pressed', mine.more.includes(i)); draw(); }); b.setAttribute('aria-pressed', more().includes(i)); return b; })); gd.append(w); }
+  gd.append(holder); R.append(gd); draw();
   R.append(warn('예산 청구서는 돈을 쓰기 전에 승인받아야 합니다.', 'J-7'));
   if (g.extra) { const e = el('div', 'extra'); e.append(el('span', '', '함께 쓰는 서식')); g.extra.forEach(([n, no]) => { const r = el('div', 'item'); r.append(el('span', '', n)); const f = get(no); if (f) r.append(f); e.append(r); }); R.append(e); }
-  const q = el('div', 'nexts'); q.append(el('h2', 'hs', AI ? '더 물어보기' : '원문에서 더 찾기'), ...g.ask.map(x => btn('pill', x, () => ask(x, !AI, g.id)))); $('gIn').replaceChildren(L, R, q);
+  const q = el('div', 'nexts'); q.append(el('h2', 'hs', AI ? '더 물어보기' : '원문에서 더 찾기'), ...g.ask.map(x => btn('pill', x, () => ask(x, !AI, g.id)))); const qf = el('form', 'qf'), qi = el('input'), qb = btn('btn', '묻기'); qi.type = 'text'; qi.autocomplete = 'off'; qi.placeholder = g.name + '에 대해 물어보기'; qi.setAttribute('aria-label', qi.placeholder); qb.type = 'submit'; qf.append(qi, qb); qf.onsubmit = e => { e.preventDefault(); const v = qi.value.trim(); if (!v) { qi.focus(); return; } if (busy) { nav('chat'); return; } ask(match(v).some(x => x.g === g) ? v : g.name + ': ' + v, !AI, g.id); }; enter(qi, () => qf.requestSubmit()); q.append(qf); $('gIn').replaceChildren(L, R, q);
 }
 async function copy(t, b, label) { try { await navigator.clipboard.writeText(t); b.textContent = '복사했습니다'; } catch (e) { b.textContent = '복사하지 못했습니다'; } setTimeout(() => b.textContent = label, 1800); }
 
@@ -330,11 +380,12 @@ function plain(t) {
 function guideFor(t) { // 이 질문에 맞는 안내장과 서류 묶음
   const from = t.gid && GD.find(g => g.id === t.gid), m = from ? [{ g: from, s: 9 }] : match(t.q).slice(0, 2), g = m.length === 1 || (m[1] && m[0].s > m[1].s * 1.5) ? m[0].g : null, set = g && (g.docs.length === 1 ? g.docs[0] : g.docs.find(d => d.t.split(/[, ]+/).some(w => t.q.includes(w)))); return { m, g, set };
 }
+const goLinks = m => { const r = el('div', 'gos'); m.forEach(({ g }) => { const a = el('a', 'go g' + g.g); a.href = '#g-' + g.id; a.append(art(g.id), el('span', '', g.name + ' 안내장')); r.append(a); }); return r; };
 function papers(t) {
   const { m, g, set } = guideFor(t), no = split(t.a).v === '불가', b = el('div', 'papers'); t.g = m.map(x => x.g.id);
   if (set && !no) { const s = set.s.find(x => x[0] === '실행' || x[0] === '계약') || set.s[set.s.length - 1], w = el('div', 'pg'); s[2].forEach(([n, f]) => { const r = el('div', 'item'), d = f && get(f); r.append(el('span', '', n)); if (d) r.append(d); w.append(r); }); b.append(el('h3', '', '붙일 서류'), el('p', '', g.name + ' · ' + s[0] + ' 단계 (' + s[1] + ')'), w); }
   else if (!no) { const f = FORMS.filter(f => { const n = f.name.replace(/^(프로그램|전자결재) /, ''); return n.length > 2 && flat(t.a).includes(flat(n)); }).slice(0, 6); if (f.length) { const w = el('div', 'pg'); f.forEach(x => { const r = el('div', 'item'); r.append(el('span', '', x.name), get(x.no)); w.append(r); }); b.append(el('h3', '', '이 답에 나온 서식'), w); } }
-  if (m.length) { const r = el('div', 'gos'); m.forEach(({ g }) => { const a = el('a', 'go g' + g.g); a.href = '#g-' + g.id; a.append(art(g.id), el('span', '', g.name + ' 안내장')); r.append(a); }); b.append(r); }
+  if (m.length) b.append(goLinks(m));
   return b.children.length ? b : null;
 }
 const WHY = ['금액이 틀렸어요', '서류가 빠졌어요', '판정이 달라요', '근거 쪽수가 달라요', '그 밖에'];
@@ -359,7 +410,7 @@ function draw(t) {
   const w = t.el || (t.el = el('article', 'turn')); w.textContent = ''; w.append(el('div', 'q', t.q)); const c = el('div', 'ans'), a = el('div', 'a'); w.append(c);
   if (t.a) { const m = el('div'); fill(m, t.a); const b = m.querySelector('.ban'); if (b) c.append(b); a.append(...m.childNodes); }
   if (t.note) a.prepend(el('p', 'note' + (t.bad ? ' bad' : ''), t.note)); c.append(a);
-  if (!t.a || t.list) a.append(foundList(t.src.slice(0, 8))); if (t.a) { const p = papers(t); if (p) a.append(p); }
+  if (!t.a || t.list) a.append(foundList(t.src.slice(0, 8))); if (t.a) { const k = quick(t.q)[0], v = split(t.a).v; if (k && k.s.length && v && v !== '안내' && k.v !== '안내' && (v === '불가') !== (k.v === '불가')) a.append(el('p', 'note bad', '미리 정리해 둔 기준과 판정이 다릅니다. 질문과 맞는지 원문을 확인해 주세요.'), quickCard(k)); const p = papers(t); if (p) a.append(p); }
   const f = el('div', 'foot'); 
   if (t.a) { f.append(btn('ghost', '답변 복사', b => copy(plain(t), b, '답변 복사'))); const ci = cited(t.a); if (ci.length > 1) f.append(btn('ghost', '인용한 원문 ' + ci.length + '곳', () => show(ci.map(i => S.byId.get(i)), '인용한 원문 ' + ci.length + '곳', t.a))); f.append(btn('ghost', '찾은 원문 모두', () => show(t.src.map(i => S.byId.get(i)).filter(Boolean), '질문과 관련된 원문 ' + t.src.length + '곳'))); if (window.Reports) { const rb = btn('text', t.rep ? '신고했습니다' : '답이 이상해요', () => { if (!a.querySelector('.rep')) { const box = reportBox(t, () => { rb.textContent = '신고했습니다'; rb.disabled = true; }); f.after(box); box.scrollIntoView({ block: 'nearest' }); } }); rb.disabled = !!t.rep; f.append(rb); } }
   if (t.bad || (!t.a && !t.only)) f.append(btn('ghost', '다시 묻기', () => { if (busy) return; turns.splice(turns.indexOf(t), 1); w.remove(); ask(t.q, !AI, t.gid); }));
@@ -382,21 +433,23 @@ async function ask(q, only = !AI, gid) {
   $('hello').hidden = true; $('new').hidden = false; $('in').value = ''; size(); if (!wide.matches && document.activeElement) document.activeElement.blur();
   const prev = turns.length ? turns[turns.length - 1].q : '', ds = S.pick(q, prev), t = { q, a: '', src: ds.map(d => d.id), only: !!only, gid };
   if (only) { t.src = S.rank(q, 8).map(d => d.id); t.note = t.src.length ? '질문과 가까운 원문입니다. 누르면 전문이 열립니다.' : '맞는 원문을 찾지 못했습니다. 다른 낱말로 찾아 보세요.'; turns.push(t); draw(t); $('main').append(t.el); top(t); save(); return; }
-  t.el = el('article', 'turn'); const c = el('div', 'ans'), a = el('div', 'a'), w = el('div', 'wait', `관련 원문 ${ds.length}곳을 찾아 읽고 있습니다. 보통 5초에서 30초쯤 걸립니다.`), pre = el('div', 'pre'), m = el('div'); pre.append(el('p', 'p', '기다리는 동안 먼저 볼 수 있습니다'), foundList(t.src.slice(0, 4))); a.append(w, pre, m); c.append(a); t.el.append(el('div', 'q', q), c); $('main').append(t.el); top(t);
+  t.el = el('article', 'turn'); const c = el('div', 'ans'), a = el('div', 'a'), w = el('div', 'wait', `관련 원문 ${ds.length}곳을 찾아 읽고 있습니다. 보통 5초에서 30초쯤 걸립니다.`), late = setTimeout(() => { w.textContent = '답이 평소보다 늦습니다. 1분 넘게 걸리기도 합니다.'; }, 30000), pre = el('div', 'pre'), m = el('div'); const qk = quick(q).slice(0, 1), gm = guideFor(t).m.slice(0, 2); pre.append(el('p', 'p', '기다리는 동안 먼저 볼 수 있습니다'), ...qk.map(quickCard)); if (gm.length) pre.append(goLinks(gm)); pre.append(foundList(t.src.slice(0, 4))); a.append(w, pre, m); c.append(a); t.el.append(el('div', 'q', q), c); $('main').append(t.el); top(t);
   const ctl = busy = new AbortController(), my = gen; $('main').setAttribute('aria-busy', 'true'); $('go').textContent = '멈춤'; $('find2').disabled = true;
   try {
     const fn = await claude.use('sample'); if (!fn) throw { code: 'none' };
     const r = await fn(prompt(q, ds, !!guideFor(t).set), { signal: ctl.signal, onText: ({ text }) => { w.hidden = pre.hidden = true; fill(m, text, true); const b = m.querySelector('.ban'), o = c.querySelector(':scope>.ban'); if (o) o.remove(); if (b) c.prepend(b); } }); t.a = r.text; if (r.truncated) t.note = '답이 길어 중간에 끊겼습니다. 질문을 나누어 다시 물어 주세요.';
   } catch (e) { const k = (e && e.code) || 'x'; if (!(e && e.code)) console.error(e); t.a = (e && e.text) || ''; t.note = ERR[k] || '답변을 받지 못했습니다. 잠시 뒤 다시 물어 주세요.'; t.bad = !['none', 'cancelled'].includes(k); t.list = k !== 'cancelled' || !t.a; if (k === 'none') t.only = true; }
-  if (busy === ctl) busy = null; if (my !== gen) return; idle(); turns.push(t); draw(t); save();
+  clearTimeout(late); if (busy === ctl) busy = null; if (my !== gen) return; idle(); turns.push(t); draw(t); save();
   const f = cited(t.a)[0]; if (wide.matches && view === 'chat') { if (f && !t.bad) { const d = S.byId.get(f); show([d], DOC[d.d][0], t.a, true); } else shut(); } // 넓은 화면에서는 근거를 옆에 바로 연다
 }
 function size() { const i = $('in'); i.style.height = 'auto'; i.style.height = Math.min(160, i.scrollHeight) + 'px'; }
 const enter = (i, fn) => { i.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); fn(); } }; };
 $('in').oninput = size; enter($('in'), () => { if (!busy) ask($('in').value); });
 $('f').onsubmit = e => { e.preventDefault(); if (busy) busy.abort(); else ask($('in').value); }; $('find2').onclick = () => ask($('in').value, true);
-const askTop = () => { const v = $('ask').value; if (!v.trim()) { $('ask').focus(); return; } if (busy) { nav('chat'); return; } $('ask').value = ''; findType(); ask(v); };
-$('ask').oninput = findType; enter($('ask'), askTop); $('askF').onsubmit = e => { e.preventDefault(); askTop(); };
+const askTop = () => { const v = $('ask').value; if (!v.trim()) { $('ask').focus(); return; } if (busy) { nav('chat'); return; } $('ask').value = ''; findType(); ask(noun(v) ? v.trim() + ' 기준은 어떻게 되나요?' : v); };
+// 엔터: 낱말만 적었으면 화면에 나온 답이나 서류철로, 문장이면 묻기로
+const askEnter = () => { const v = $('ask').value.trim(); if (v && noun(v)) { const n = quick(v).length, m = match(v).map(x => x.g), h = m.length ? m : partial(v); if (n) { $('ask').blur(); return; } if (h.length === 1) { location.hash = '#g-' + h[0].id; return; } if (h.length) { $('ask').blur(); return; } } askTop(); };
+$('ask').oninput = findType; $('askX').onclick = () => { $('ask').value = ''; findType(); $('ask').focus(); }; enter($('ask'), askEnter); $('askF').onsubmit = e => { e.preventDefault(); askTop(); };
 $('new').onclick = () => { gen++; if (busy) busy.abort(); busy = null; idle(); document.querySelectorAll('.turn').forEach(n => n.remove()); turns = []; save(); if (!$('box').hidden) hide(); $('hello').hidden = false; $('new').hidden = true; $('main').scrollTop = 0; if (wide.matches) $('in').focus(); };
 $('reps').onclick = reportList; if (!window.Reports) $('reps').hidden = true;
 const EX = ['외부 강사 특강 2시간이면 강사료는 얼마까지 되나요?', '1,500만 원짜리 실습 장비를 사려면 어떤 절차와 서류가 필요한가요?', '강의자료 PPT에 원고료를 줘도 되나요?', '참여율을 높이려고 커피 쿠폰을 나눠줘도 되나요?', '남은 사업비를 내년으로 이월할 수 있나요?'];
