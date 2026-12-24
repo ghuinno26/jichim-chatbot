@@ -111,7 +111,7 @@ function split(s) { // 판정·핵심 줄을 떼어 내고 나머지를 본문�
   });
   // 끝에서 결론을 한 번 더 되풀이한 문장은 뺀다
   const bare = x => x.replace(TOK, '').replace(/[\s*.,()'"‘’“”-]/g, ''); while (keep.length && !keep[keep.length - 1].trim()) keep.pop();
-  for (let n = keep.length - 1; v && n > 1; n--) { const l = bare(keep[n]); if (!l || (l.length > 8 && !/^\s*([-*•|]|\d+[.)])/.test(keep[n]) && bare(keep.slice(0, n).join('')).includes(l))) keep.length = n; else break; }
+  for (let n = keep.length - 1; v && n > 1; n--) { const l = bare(keep[n]); if (!l || (l.length > 5 && !/^\s*([-*•|]|\d+[.)])/.test(keep[n]) && bare(keep.slice(0, n).join('')).includes(l))) keep.length = n; else break; }
   return { v, key, body: keep.join('\n').trim() };
 }
 // 핵심에 적힌 숫자가 본문에도 있을 때만 크게 보여 준다
