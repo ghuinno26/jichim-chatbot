@@ -111,7 +111,7 @@ function md(s) {
 // 글에서 금액을 모두 숫자로 뽑는다(65만 원, 5천원, 650,000원)
 const UNIT = { '억': 1e8, '천만': 1e7, '백만': 1e6, '만': 1e4, '천': 1e3 };
 function amts(s) { const o = new Set(); for (const m of s.replace(/(\d),(?=\d)/g, '$1').matchAll(/(\d+)\s*(억|천만|백만|만|천)?(?:\s*(\d+)천)?\s*(원)?/g)) { if (!m[2] && !m[4] && m[1].length < 4) continue; o.add(m[1] * (UNIT[m[2]] || 1) + (m[3] || 0) * 1000); } return o; }
-const VER = { '가능': ['ok', ['가능'], '두 문서의 기준 안에 있습니다'], '조건부 가능': ['cond', ['조건부', '가능'], '조건을 갖추면 됩니다'], '불가': ['no', ['불가'], '집행할 수 없는 항목입니다'], '확인 필요': ['ask', ['확인', '필요'], '사업관리팀에 확인이 필요합니다'], '안내': ['info', ['안내'], '기준을 알려 드립니다'] };
+const VER = { '가능': ['ok', ['가능'], '두 문서의 기준 안에 있습니다'], '조건부 가능': ['cond', ['조건부', '가능'], '조건을 갖추면 됩니다'], '불가': ['no', ['불가'], '두 문서의 기준으로는 안 됩니다'], '확인 필요': ['ask', ['확인', '필요'], '사업관리팀에 확인이 필요합니다'], '안내': ['info', ['안내'], '기준을 알려 드립니다'] };
 function split(s) { // 판정·핵심 줄을 떼어 내고 나머지를 본문으로 삼는다(맨 앞이든 맨 끝이든)
   let v = '', key = ''; const keep = [], ls = s.split('\n');
   ls.forEach((l, i) => {
@@ -238,10 +238,10 @@ function match(q) {
 }
 const partial = q => { const w = flat(q); return w.length < 2 ? [] : GD.filter(g => (g.name + ' ' + g.kw).split(' ').some(k => k.startsWith(w) || flat(g.name).includes(w))); };
 // 자주 찾는 낱말의 바로 답. 한 글자 낱말은 따로 떨어져 있을 때만 맞는 것으로 본다
-function quick(v) { // '='이 붙은 말은 그 말만 적었을 때 맞는다. 긴 말부터 맞춰 보고, 맞은 말은 지워 다른 답에 또 걸리지 않게 한다
+function quick(v) { // '+'는 둘 다 있을 때, '='이 붙은 말은 그 말만 적었을 때 맞는다. 긴 말부터 맞춰 보고, 맞은 말은 지워 다른 답에 또 걸리지 않게 한다
   const f = flat(v), low = v.toLowerCase(), ws = low.split(/[\s,?.]+/).map(w => w.length > 1 ? w.replace(/(이랑|에서|으로|은|는|이|가|을|를|도|로|에|값|비)$/, '') : w).concat(low.split(/\s+/)); let left = f;
-  const has = k => k[0] === '=' ? f === k.slice(1) : k.length > 1 ? left.includes(k) : ws.includes(k), pts = new Map();
-  META.quick.flatMap(x => x.k.split(' ').map(k => [k, x])).sort((a, b) => b[0].length - a[0].length).forEach(([k, x]) => { if (!has(k)) return; pts.set(x, Math.max(pts.get(x) || 0, k.length)); if (k.length > 1) left = left.split(k).join('|'); });
+  const has = k => k[0] === '=' ? f === k.slice(1) : k.includes('+') ? k.split('+').every(p => f.includes(p)) : k.length > 1 ? left.includes(k) : ws.includes(k), pts = new Map();
+  META.quick.flatMap(x => x.k.split(' ').map(k => [k, x])).sort((a, b) => b[0].length - a[0].length).forEach(([k, x]) => { if (!has(k)) return; pts.set(x, Math.max(pts.get(x) || 0, k.length)); if (k.length > 1) k.split('+').forEach(p => { left = left.split(p).join('|'); }); });
   const l = [...pts].sort((a, b) => b[1] - a[1]).map(o => o[0]); if (l.length || match(v).length) return l.slice(0, 3);
   if (f.length > 1) { const p = META.quick.filter(x => x.k.split(' ').some(k => k.startsWith(f))); if (p.length) return p.slice(0, 3); }
   const no = META.none.filter(has).sort((a, b) => b.length - a.length)[0]; return no ? [NOPE(no.toUpperCase())] : [];

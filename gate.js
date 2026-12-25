@@ -18,7 +18,7 @@
     file = file || fetch('docs.enc?v=4').then(r => { if (!r.ok) throw new Error('file'); return r.arrayBuffer(); }); let b; try { b = new Uint8Array(await file); } catch (e) { file = null; throw e; }
     try { const k = await crypto.subtle.importKey('raw', bytes(key), 'AES-GCM', false, ['decrypt']); return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, k, b.slice(12)))); } catch (e) { return null; }
   }
-  window.unlock = async path => { const r = await fetch(path + (path === 'f/guide.enc' ? '?v=7' : '?v=1')); if (!r.ok) throw new Error('file'); const b = new Uint8Array(await r.arrayBuffer()), k = await crypto.subtle.importKey('raw', bytes(get(MINE)), 'AES-GCM', false, ['decrypt']); return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, k, b.slice(12))); };
+  window.unlock = async path => { const r = await fetch(path + (path === 'f/guide.enc' ? '?v=8' : '?v=1')); if (!r.ok) throw new Error('file'); const b = new Uint8Array(await r.arrayBuffer()), k = await crypto.subtle.importKey('raw', bytes(get(MINE)), 'AES-GCM', false, ['decrypt']); return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, k, b.slice(12))); };
   // 처음 한 번, 주소 끝에 열쇠가 붙은 링크로 열면 팀 암호 확인 뒤 저장 공간에 열쇠를 넣는다
   const m = location.hash.match(/^#k=([\w-]{43})$/), first = m && m[1]; if (first) history.replaceState(null, '', location.pathname + location.search);
   async function enter(codes) { // 아는 저장 공간에서 열쇠를 찾는다
