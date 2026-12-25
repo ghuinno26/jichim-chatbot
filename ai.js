@@ -8,7 +8,7 @@
   // 앱이 만든 묶음을 규칙(system)과 번갈아 오가는 대화로 바꾼다
   function chat(input) { const out = []; input.forEach((m, i) => { const role = i ? m.role : 'system', l = out[out.length - 1]; if (l && l.role === role) l.content += '\n\n' + m.content; else out.push({ role, content: m.content }); }); return out; }
   // 금액의 쉼표가 잘못 찍히면 다시 찍는다. 근거 번호의 묶음 모양을 바로잡고, 건넨 원문에 없는 번호는 끝부분이 같은 것이 하나뿐이면 고치고 아니면 뺀다
-  function tidy(s, ids) { return s.replace(/※?\s*챗봇 안내\s*[:.]\s*/g, '').replace(/\]\]\s*\.(?=\s|$)/g, ']]').replace(/\d[\d,]*,[\d,]*\d(?=\s*원)/g, n => /^\d{1,3}(,\d{3})+$/.test(n) ? n : Number(n.replace(/,/g, '')).toLocaleString('ko-KR')).replace(/\]\s*,\s*\[(?=[GJ]-)/g, ', ').replace(/\]\]\s*,\s*\[\[/g, ']] [[').replace(/\[\[([^\[\]]+)\]\]/g, (m, x) => {
+  function tidy(s, ids) { return s.replace(/\$?\\(?:rightarrow|to)\$?/g, '→').replace(/\$?\\times\$?/g, '×').replace(/※?\s*챗봇 안내\s*[:.]\s*/g, '').replace(/\]\]\s*\.(?=\s|$)/g, ']]').replace(/\d[\d,]*,[\d,]*\d(?=\s*원)/g, n => /^\d{1,3}(,\d{3})+$/.test(n) ? n : Number(n.replace(/,/g, '')).toLocaleString('ko-KR')).replace(/\]\s*,\s*\[(?=[GJ]-)/g, ', ').replace(/\]\]\s*,\s*\[\[/g, ']] [[').replace(/\[\[([^\[\]]+)\]\]/g, (m, x) => {
     const o = []; x.split(/\s*[,;·]\s*/).forEach(i => { let k = ids.includes(i) ? i : ''; if (!k) { const c = ids.filter(d => d[0] === i[0] && d.endsWith(i.slice(2))); if (i.length > 3 && c.length === 1) k = c[0]; } if (k && !o.includes(k)) o.push(k); }); return o.length ? '[[' + o.join(', ') + ']]' : ''; }); }
   async function sample(input, { signal, onText } = {}) {
     let text = '', stop = '', r; window.__ai = { use: null }; const ids = [...input[input.length - 1].content.matchAll(/<<([GJ]-[\w-]+) \|/g)].map(m => m[1]);
