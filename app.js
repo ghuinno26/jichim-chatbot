@@ -238,9 +238,10 @@ function match(q) {
 }
 const partial = q => { const w = flat(q); return w.length < 2 ? [] : GD.filter(g => (g.name + ' ' + g.kw).split(' ').some(k => k.startsWith(w) || flat(g.name).includes(w))); };
 // 자주 찾는 낱말의 바로 답. 한 글자 낱말은 따로 떨어져 있을 때만 맞는 것으로 본다
+const QNEAR = { 의자: /의자(?!료)/, 학원: /(?<!대)학원/, 문구: /(?<!어떤|홍보|표기|안내|표시|들어갈|넣을)문구(?!를넣|가들어|넣)/ }; // 강의자료, 대학원, 현수막 문구처럼 다른 뜻으로 쓰인 것은 뺀다
 function quick(v) { // '+'는 둘 다 있을 때, '='이 붙은 말은 그 말만 적었을 때 맞는다. 긴 말부터 맞춰 보고, 맞은 말은 지워 다른 답에 또 걸리지 않게 한다
   const f = flat(v), low = v.toLowerCase(), ws = low.split(/[\s,?.]+/).map(w => w.length > 1 ? w.replace(/(이랑|에서|으로|은|는|이|가|을|를|도|로|에|값|비)$/, '') : w).concat(low.split(/\s+/)); let left = f;
-  const has = k => k[0] === '=' ? f === k.slice(1) : k.includes('+') ? k.split('+').every(p => f.includes(p)) : k.length > 1 ? left.includes(k) : ws.includes(k), pts = new Map();
+  const has = k => k[0] === '=' ? f === k.slice(1) : k.includes('+') ? k.split('+').every(p => f.includes(p)) : k.length > 2 ? left.includes(k) : k.length > 1 ? (QNEAR[k] ? QNEAR[k].test(left) : left.includes(k)) && low.includes(k) : ws.includes(k), pts = new Map(); // 두 글자 낱말은 띄어 쓴 두 말에 걸친 것(학과가 구매, 에도 서류)을 빼려고 적은 그대로에도 있는지 본다
   META.quick.flatMap(x => x.k.split(' ').map(k => [k, x])).sort((a, b) => b[0].length - a[0].length).forEach(([k, x]) => { if (!has(k)) return; pts.set(x, Math.max(pts.get(x) || 0, k.length)); if (k.length > 1) k.split('+').forEach(p => { left = left.split(p).join('|'); }); });
   const l = [...pts].sort((a, b) => b[1] - a[1]).map(o => o[0]); if (l.length || match(v).length) return l.slice(0, 3);
   if (f.length > 1) { const p = META.quick.filter(x => x.k.split(' ').some(k => k.startsWith(f))); if (p.length) return p.slice(0, 3); }
@@ -477,7 +478,7 @@ const ERR = {
 const src4 = d => `<<${d.id} | ${LONG[d.d]} ${d.p}쪽 | ${d.t}>>\n${d.x.replace(/␤/g, ' / ')}`;
 function prompt(q, ds, own) {
   const known = [...solve(q), ...quick(q)].filter(x => x.s.length).map(x => `- ${x.n}: ${x.v}. ${x.t} ${x.s.map(i => '[[' + i + ']]').join(' ')}`).join('\n');
-  const out = [{ role: 'user', content: RULES }]; turns.filter(t => t.a && !t.bad).slice(-3).forEach(t => out.push({ role: 'user', content: '(앞선 질문) ' + t.q }, { role: 'assistant', content: t.a.slice(0, 2500) }));
+  const out = [{ role: 'user', content: RULES }]; turns.filter(t => t.a && !t.bad).slice(LEAN ? -2 : -3).forEach(t => out.push({ role: 'user', content: '(앞선 질문) ' + t.q }, { role: 'assistant', content: t.a.slice(0, LEAN ? 900 : 2500) }));
   out.push({ role: 'user', content: `[원문 — 질문과 관련 있어 보여 미리 찾아 둔 것]\n${ds.map(src4).join('\n\n')}\n\n${known ? '[사람이 원문에서 확인해 둔 기준 — 질문이 이 항목을 묻는 것이면 판정과 내용을 여기에 맞추고, 다른 것을 묻는 질문이면 무시할 것]\n' + known + '\n\n' : ''}${own ? '[화면] 이 답 아래에 필요한 서류 목록이 따로 나옵니다. 질문이 서류를 묻는 것이 아니면 답에 필요 서류를 적지 마세요.\n\n' : ''}[오늘] ${new Date().toLocaleDateString('ko-KR')}\n[질문]\n${q}` }); return out;
 }
 const idle = () => { $('main').removeAttribute('aria-busy'); $('go').textContent = AI ? '묻기' : '원문 찾기'; $('find2').disabled = false; };
@@ -487,11 +488,13 @@ function backed(s, src) {
   return s.split('\n').map(l => { const ids = cited(l), A = [...amts(l.replace(TOK, ''))].filter(a => a >= 1000); if (!ids.length || !A.length || ids.some(i => A.some(a => won(S.byId.get(i)).has(a)))) return l;
     const W = words(l), best = src.map(i => S.byId.get(i)).filter(d => d && A.some(a => won(d).has(a))).map(d => [d.id, W.filter(w => d.x.includes(w)).length]).filter(x => x[1]).sort((a, b) => b[1] - a[1])[0]; return best ? l.trimEnd() + ' [[' + best[0] + ']]' : l; }).join('\n');
 }
+// 시험 중: 주소에 ?lean=1 을 붙이면 AI에 보내는 원문을 줄인다(무료 AI 한도 아끼기). lmax, lcap으로 개수와 글자 수를 바꿔 볼 수 있다.
+const LEAN = /[?&]lean=1\b/.test(location.search) ? { max: +(location.search.match(/[?&]lmax=(\d+)/) || [])[1] || 20, cap: +(location.search.match(/[?&]lcap=(\d+)/) || [])[1] || 5000 } : null;
 async function ask(q, only = !AI, gid, fresh) {
   q = q.trim().slice(0, 1500); if (!q || busy || !S) return; at.chat = { q: '', y: 0 }; nav('chat'); if (view !== 'chat') route(); // 주소가 바뀌기를 기다리지 않는다
   if (!only && !fresh && q.length > 9) { const k = flat(q), o = hist().find(t => !t.fu && flat(t.q) === k && Date.now() - (t.at || 0) < 14 * 864e5); if (o) { $('in').value = ''; size(); return reopen(o); } } // 두 주 안에 같은 질문으로 받은 답이 있으면 그대로 보여 준다
   $('hello').hidden = true; $('new').hidden = false; $('in').value = ''; size(); if (!wide.matches && document.activeElement) document.activeElement.blur();
-  const prev = turns.length ? turns[turns.length - 1].q : '', ds = S.pick(q, prev), kd = (quick(q)[0] || { s: [] }).s.map(i => S.byId.get(i)).filter(d => d && !ds.includes(d)), t = { q, a: '', src: (ds.push(...kd), ds.map(d => d.id)), only: !!only, gid, at: Date.now(), fu: turns.length ? 1 : 0 };
+  const prev = turns.length ? turns[turns.length - 1].q : '', gf = guideFor({ q, gid }), ds = LEAN ? S.pick(q, prev, 0, { ...LEAN, must: [...[...solve(q), ...quick(q)].slice(0, 2).flatMap(x => x.s), ...((gf.g && gf.g.src) || [])] }) : S.pick(q, prev), kd = (quick(q)[0] || { s: [] }).s.map(i => S.byId.get(i)).filter(d => d && !ds.includes(d)), t = { q, a: '', src: (ds.push(...kd), ds.map(d => d.id)), only: !!only, gid, at: Date.now(), fu: turns.length ? 1 : 0 };
   if (only) { t.src = S.rank(q, 8).map(d => d.id); t.note = t.src.length ? '질문과 가까운 원문입니다. 누르면 전문이 열립니다.' : '맞는 원문을 찾지 못했습니다. 다른 낱말로 찾아 보세요.'; turns.push(t); draw(t); $('main').append(t.el); top(t); save(); return; }
   t.el = el('article', 'turn'); const c = el('div', 'ans'), a = el('div', 'a'), w = el('div', 'wait', `관련 원문 ${ds.length}곳을 찾아 읽고 있습니다. 보통 5초에서 30초쯤 걸립니다.`), late = setTimeout(() => { w.textContent = '답이 평소보다 늦습니다. 1분 넘게 걸리기도 합니다.'; }, 30000), pre = el('div', 'pre'), m = el('div'); const qk = [...solve(q), ...quick(q)].slice(0, 1), gm = guideFor(t).m.slice(0, 2); pre.append(el('p', 'p', '기다리는 동안 먼저 볼 수 있습니다'), ...qk.map(quickCard)); if (gm.length) pre.append(goLinks(gm)); pre.append(foundList(t.src.slice(0, 4))); a.append(w, pre, m); c.append(a); t.el.append(el('div', 'q', q), c); $('main').append(t.el); top(t);
   const ctl = busy = new AbortController(), my = gen; $('main').setAttribute('aria-busy', 'true'); $('go').textContent = '멈춤'; $('find2').disabled = true;

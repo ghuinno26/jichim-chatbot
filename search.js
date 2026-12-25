@@ -124,7 +124,8 @@
       return m;
     }
     // 질문과 직전 질문으로 원문을 고른다. 두 문서가 함께 들어가도록 문서별로 뽑고, 같은 주제의 원문을 함께 붙인다.
-    function pick(q, prev, per) {
+    // lean을 주면 적게 고른다: 질문과 가장 가까운 셋과 사람이 확인해 둔 근거(must)는 꼭 넣고, 나머지는 개수(max)와 글자 수(cap) 안에서만 채운다.
+    function pick(q, prev, per, lean) {
       per = per || 8;
       const m = new Map(); if (prev) weights(prev, .35, m); weights(q, 1, m);
       const r = score(m), out = [], seen = new Set();
@@ -132,6 +133,18 @@
       const top = r.length ? r[0].s : 0;
       const G = r.filter(x => x.d.d === 'G').slice(0, per), J = r.filter(x => x.d.d === 'J').slice(0, per);
       const main = [...G, ...J].filter(x => x.s > top * .18).sort((a, b) => b.s - a.s);
+      if (lean) {
+        // 개수보다 글자 수로 자른다: 부적정 사례처럼 짧지만 중요한 원문은 자리를 거의 차지하지 않는다. 넘치는 원문은 건너뛰고 더 짧은 것을 본다.
+        const size = d => d.x.length + d.t.length + 30, cap = lean.cap || 5000, max = lean.max || 20; let used = 0;
+        const put = (d, must) => { if (!d || seen.has(d.id) || (!must && (out.length >= max || used + size(d) > cap))) return; seen.add(d.id); out.push(d); used += size(d); };
+        main.slice(0, 3).forEach(x => put(x.d, true));
+        (lean.must || []).forEach(i => put(byId.get(i), true));
+        main.slice(3, 5).forEach(x => put(x.d));
+        const near = main.slice(0, 4).map(x => x.d.id);
+        TOGETHER.filter(g => g.some(i => near.includes(i))).slice(0, 3).forEach(g => g.forEach(i => put(byId.get(i))));
+        main.slice(5).forEach(x => put(x.d));
+        return out;
+      }
       main.slice(0, 5).forEach(x => add(x.d));
       // 한쪽 문서만 읽고 답하지 않도록, 같은 주제를 다룬 원문을 함께 넣는다
       const first = main.slice(0, 4).map(x => x.d.id);
