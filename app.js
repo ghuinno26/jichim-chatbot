@@ -276,14 +276,23 @@ function findDraw() {
   $('chips').replaceChildren(...META.short.map((t, i) => { const b = btn('g' + i, t, () => pickG(i)); b.setAttribute('aria-pressed', i === 0); return b; })); pickG(store.get('jichim-group', 1));
   $('subs').replaceChildren(...GD.filter(g => g.sub).map(g => { const a = el('a', 'sub g' + g.g), t = el('span'); a.href = '#g-' + g.id; a.dataset.id = g.id; t.append(el('strong', '', g.name), el('span', '', g.num)); a.append(art(g.id), t); return a; }));
   $('more').replaceChildren(...META.more.map(([t, id]) => btn('pill', t, () => src1(id))));
+  $('tries').replaceChildren(el('span', '', '이렇게 적어 보세요'), ...TRY.map(t => btn('', t, () => tryIt(t)))); heroDraw();
   $('steps').replaceChildren(...META.steps.map(([t, d, no], i) => { const s = el('div', 'step'), h = el('div', 'h'), f = form(no); h.append(el('b', '', i + 1), el('strong', '', t)); s.append(h, el('span', '', d)); if (f) s.append(no === '21' || no === '22' ? btn('get2', '작성 예시 보기', () => preview(f)) : dl('서식 ' + no + '호 받기', 'f/' + no + '.enc', f.file, HWP, 'get2')); return s; }));
+}
+// 첫 화면 머리: 적는 법을 눌러 볼 수 있게 하고, 다시 온 사람에게는 최근에 본 안내장을 보여 준다
+const TRY = ['커피 20명', '특강 3시간', '상품권', '노트북 200만원'], RECENT = 'jichim-recent', recent = () => { const l = store.get(RECENT, []); return Array.isArray(l) ? l : []; };
+const tryIt = v => { $('ask').value = v; findType(); if (wide.matches) $('ask').focus(); };
+function heroDraw() {
+  if (!GD.length) return; const r = recent().map(i => GD.find(g => g.id === i)).filter(Boolean).slice(0, 3), s = $('hsub');
+  if (r.length) { const d = el('div', 'recent'); d.append(el('span', '', '최근 본'), ...r.map(g => { const a = el('a', 'g' + g.g, g.name); a.href = '#g-' + g.id; return a; })); s.replaceChildren(d); }
+  if (BUD) { const n = BUD.has(), b = $('goBud'); b.firstElementChild.firstElementChild.textContent = n ? '예산표 이어서 만들기' : '예산표 만들기'; b.firstElementChild.lastElementChild.textContent = n ? '담아 둔 비목 ' + n + '가지 · 총계 ' + won(BUD.total()) + '원' : '비목과 인원만 넣으면 추진계획서에 붙일 산출내역 표가 나옵니다'; b.lastElementChild.textContent = n ? '이어서' : '만들기'; }
 }
 function pickG(i) { $('find').dataset.on = i; store.set('jichim-group', i); [...$('chips').children].forEach((b, k) => b.setAttribute('aria-pressed', k === i)); }
 let noneT = 0, ALL = ''; const NOPE = n => ({ n, v: '확인 필요', t: '두 문서에 적힌 기준이 없습니다. 쓰기 전에 사업관리팀에 확인하세요.', s: [] });
 function findType() {
   const v = $('ask').value.trim(), on = !!v; $('askX').hidden = !on; const m = match(v).map(x => x.g), hits = m.length ? m : partial(v), sv = on ? solve(v) : [], qs = on ? [...sv, ...quick(v)].slice(0, 3) : []; $('quick').replaceChildren(...qs.map(quickCard)); $('quick').hidden = !qs.length; $('find').classList.toggle('typing', on && hits.length > 0); $('find').classList.toggle('none', on && !hits.length); $('rest').hidden = on; $('found').hidden = !on;
   document.querySelectorAll('#rack .fold,#subs .sub').forEach(a => a.classList.toggle('dim', on && !hits.some(g => g.id === a.dataset.id)));
-  $('askH').textContent = !on ? (AI ? '낱말은 바로 답하고, 문장은 AI가 답합니다.' : '적는 동안 맞는 서류철만 남습니다.') : qs.length ? '바로 답을 찾았습니다. 더 알고 싶으면 묻기를 누르세요.' : hits.length ? '맞는 서류철: ' + hits.map(g => g.name).join(', ') : '맞는 서류철이 없습니다. 아래 원문을 보거나 물어보세요.';
+  $('askH').textContent = !on ? '' : qs.length ? '바로 답을 찾았습니다. 더 알고 싶으면 묻기를 누르세요.' : hits.length ? '맞는 서류철: ' + hits.map(g => g.name).join(', ') : '맞는 서류철이 없습니다. 아래 원문을 보거나 물어보세요.';
   clearTimeout(noneT); if (!on) return; const q = flat(v), hitT = d => flat(d.t).includes(q) ? 0 : 1, ds = S.rank(v, 6).sort((a, b) => hitT(a) - hitT(b)), fs = q.length > 1 ? FORMS.filter(f => flat(f.name).includes(q) || flat(f.no + '호') === q || (q.length > 2 && flat(f.text).includes(q))).slice(0, 5) : [], out = [], sec = (t, k, rows) => { const s = el('section', 'fbox'), u = el('ul', 'rows'); s.dataset.k = k; u.append(...rows); s.append(el('h2', '', t), u); out.push(s); };
   if (ds.length) sec('원문에서 찾은 곳', 'J', ds.map(d => row(d, DOC[d.d][0], false, v))); if (fs.length) sec('서식', 'F', formRows(fs)); if (!out.length && !qs.length) out.push(el('p', 'note', '맞는 원문이 없습니다. 다른 낱말로 바꿔 보세요.')); $('found').replaceChildren(...out);
   if (!qs.length && !hits.length && noun(v) && q.length > 1 && !fs.length && !(ALL ||= flat(DOCS.map(d => d.t + d.x).join(' '))).includes(q)) noneT = setTimeout(() => { $('quick').replaceChildren(quickCard(NOPE(v))); $('quick').hidden = false; $('found').replaceChildren(); $('askH').textContent = '두 문서에 없는 말입니다.'; }, 450); // 문서에 한 번도 안 나오는 말
@@ -336,7 +345,7 @@ function stages(holder, list, on, set) { // 단계별 서류 목록. 누르면 �
   const items = []; list.forEach(({ t, d, l }) => { const st = el('div', 'stage'), s1 = el('div'), s2 = el('div'); s1.append(el('strong', '', t), el('span', '', d)); l.forEach(x => { const r = el('div', 'item'), lb = el('label'), i = el('input'), n = el('span', '', x.n); i.type = 'checkbox'; i.checked = on(x); items.push(i); i.onchange = () => set(x, i.checked); if (x.from) n.append(' ', el('i', 'by g' + x.from.g, x.from.name)); lb.append(i, n); r.append(lb); const f = x.no && get(x.no); if (f) r.append(f); s2.append(r); }); st.append(s1, s2); holder.append(st); }); return items;
 }
 function guideDraw(g) {
-  cur = g; const all = store.get(CHK, {}), mine = all[g.id] || {}, put = () => { all[g.id] = mine; store.set(CHK, all); }; let k = g.docs[mine.set] ? mine.set : 0; const pick = i => { k = mine.set = i; put(); draw(); };
+  cur = g; store.set(RECENT, [g.id, ...recent().filter(i => i !== g.id)].slice(0, 4)); const all = store.get(CHK, {}), mine = all[g.id] || {}, put = () => { all[g.id] = mine; store.set(CHK, all); }; let k = g.docs[mine.set] ? mine.set : 0; const pick = i => { k = mine.set = i; put(); draw(); };
   $('gBar').replaceChildren(btn('backb', '찾아보기', () => nav('find')), el('span', '', META.groups[g.g]), btn('jump', '필요한 서류 보기', () => $('gDocsH').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start' })));
   $('gTabs').replaceChildren(...GD.filter(x => x.g === g.g).map(x => { const a = el('a', 'gt', x.name); a.href = '#g-' + x.id; if (x === g) a.setAttribute('aria-current', 'page'); return a; }));
   $('gFold').className = 'gfold g' + g.g; $('gTabs').className = 'gtabs g' + g.g; const L = el('section', 'gl'), R = el('section', 'gr'), src = el('p', 'lead', g.lead + ' ');
@@ -383,7 +392,7 @@ function route() {
   if (view) at[view === 'guide' ? 'guide' + cur.id : view] = { q: $('docQ').value, y: $(PAGE[view]).scrollTop }; if (!$('box').hidden) shut();
   view = k; document.body.dataset.v = k; for (const v of ['find', 'guide', 'budget', 'chat', 'doc']) $(v).hidden = v !== (DOCV.includes(k) ? 'doc' : k);
   document.querySelectorAll('.nav a').forEach(a => { if (a.dataset.v === NAVV[k]) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-  if (g) guideDraw(g); if (k === 'budget') BUD.draw(); $('new').hidden = k !== 'chat' || !turns.length; document.title = (g ? g.name + ' 안내장' : { find: '찾아보기', budget: '예산표', chat: '대화', G: DOC.G[0], J: DOC.J[0], F: '서식' }[k]) + ' · 사업비 지침 챗봇';
+  if (g) guideDraw(g); if (k === 'budget') BUD.draw(); if (k === 'find') heroDraw(); $('new').hidden = k !== 'chat' || !turns.length; document.title = (g ? g.name + ' 안내장' : { find: '찾아보기', budget: '예산표', chat: '대화', G: DOC.G[0], J: DOC.J[0], F: '서식' }[k]) + ' · 사업비 지침 챗봇';
   const o = at[g ? 'guide' + g.id : k] || { q: '', y: 0 };
   if (DOCV.includes(k)) { $('folder').dataset.k = k; $('folder').classList.toggle('t0', k !== 'J'); for (const x of DOCV) { $('t-' + x).hidden = (x === 'F') !== (k === 'F'); if (x === k) $('t-' + x).setAttribute('aria-current', 'page'); else $('t-' + x).removeAttribute('aria-current'); }
     $('hint').firstElementChild.textContent = k === 'F' ? '서식 이름을 누르면 미리 볼 수 있습니다' : '항목을 누르면 원문이 여기에 열립니다'; $('hint').lastElementChild.textContent = k === 'F' ? IN ? '압축 파일을 풀면 한글 파일이 나옵니다.' : '내려받은 파일은 한글에서 바로 고쳐 쓸 수 있습니다.' : '제목에 없는 낱말도 ‘이 문서에서 찾기’로 찾을 수 있습니다.'; $('docQ').placeholder = k === 'F' ? '서식 찾기' : '이 문서에서 찾기'; $('docQ').value = o.q; $('docT').replaceChildren(DOC[k][0], el('small', '', DOC[k][1])); toc(); }
@@ -391,11 +400,27 @@ function route() {
 }
 addEventListener('hashchange', route);
 $('close').onclick = $('veil').onclick = hide;
-addEventListener('keydown', e => { if (e.key === 'Escape' && !$('box').hidden) hide(); });
+addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !$('box').hidden) return hide();
+  if (e.key === 'Escape' && e.target === $('ask') && $('ask').value) { $('ask').value = ''; findType(); return; }
+  if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.isComposing && S && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) { e.preventDefault(); if (view === 'chat') $('in').focus(); else { if (view !== 'find') { nav('find'); if (view !== 'find') route(); } $('ask').focus(); $('ask').select(); } } // 어느 화면에서든 / 를 누르면 찾기 칸으로
+});
 document.addEventListener('click', e => { const c = e.target.closest('.cite'); if (!c) return; unmark(); c.classList.add('on'); const p = c.closest('li,tr,p'), d = S.byId.get(c.dataset.id); show([d], DOC[d.d][0], p ? p.textContent.replace(/(가이드라인|지침) [\d~]+쪽/g, '') : ''); });
 
 // ---------- 대화 ----------
 const slim = ({ el, ...t }) => t, save = () => store.set(KEY, turns.slice(-30).map(slim));
+// 지난 질문: 새 대화를 눌러도 받은 답은 이 기기에 남겨 두고, 다시 열 때는 AI를 쓰지 않는다
+const HIST = 'jichim-hist-v1', hist = () => { const l = store.get(HIST, []); return Array.isArray(l) ? l.filter(t => t && t.q && t.a && Array.isArray(t.src)) : []; };
+const keepHist = ts => { const add = ts.filter(t => t.a && !t.bad && !t.only).map(({ el, old, ...t }) => t).reverse(), qs = new Set(add.map(t => flat(t.q))); if (add.length) store.set(HIST, [...add.filter((t, i) => add.findIndex(x => flat(x.q) === flat(t.q)) === i), ...hist().filter(t => !qs.has(flat(t.q)))].slice(0, 30)); };
+const day = n => n ? new Date(n).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' }) : '';
+function reopen(t) { const c = { ...t, src: t.src.filter(i => S.byId.has(i)), old: 1 }; turns.push(c); draw(c); $('main').append(c.el); $('hello').hidden = true; $('new').hidden = view !== 'chat'; top(c); save(); }
+function pastDraw(all) {
+  const l = hist(), p = $('past'); p.hidden = !l.length; if (!l.length) return; const h = el('div', 'ph'), u = el('ul', 'rows'); let sure = 0;
+  h.append(el('h3', '', '지난 질문'), btn('text', '모두 지우기', b => { if (!sure) { sure = 1; b.textContent = '한 번 더 누르면 지웁니다'; setTimeout(() => { sure = 0; if (b.isConnected) b.textContent = '모두 지우기'; }, 4000); return; } store.set(HIST, []); pastDraw(); }));
+  l.slice(0, all ? 30 : 5).forEach(t => { const li = el('li'), b = btn('', null, () => { if (!busy) reopen(t); }), r = sure2(t); b.append(el('span', '', t.q)); if (r.v) b.append(el('span', 'pv2 ' + VER[r.v][0], r.v)); if (t.at) b.append(el('span', 'pd', day(t.at))); li.append(b); u.append(li); });
+  p.replaceChildren(h, u); if (!all && l.length > 5) p.append(btn('ghost sm pmore', '더 보기 ' + (l.length - 5), () => pastDraw(1)));
+}
+const sure2 = t => sure(split(t.a), t.q);
 function foundList(ids) { const u = el('ul', 'rows'); ids.forEach(i => { const d = S.byId.get(i); if (d) u.append(row(d, DOC[d.d][0])); }); return u; }
 function plain(t) {
   const r = sure(split(t.a || ''), t.q), s = r.body.replace(TOK, (_, x) => { const l = x.split(/\s*[,;·]\s*/).map(i => S.byId.get(i)).filter(Boolean).map(label); return l.length ? '(' + l.join(', ') + ')' : ''; }).replace(/\*\*/g, '');
@@ -434,11 +459,11 @@ async function reportList() {
 function draw(t) {
   const w = t.el || (t.el = el('article', 'turn')); w.textContent = ''; w.append(el('div', 'q', t.q)); const c = el('div', 'ans'), a = el('div', 'a'); w.append(c);
   if (t.a) { const m = el('div'); fill(m, t.a, false, t.q); const b = m.querySelector('.ban'); if (b) c.append(b); a.append(...m.childNodes); }
-  if (t.note) a.prepend(el('p', 'note' + (t.bad ? ' bad' : ''), t.note)); c.append(a);
+  if (t.note) a.prepend(el('p', 'note' + (t.bad ? ' bad' : ''), t.note)); if (t.old) a.prepend(el('p', 'note', (day(t.at) ? day(t.at) + '에 ' : '전에 ') + '받은 답입니다. 기준이 바뀌었을 수 있으면 새로 물어 주세요.')); c.append(a);
   if (!t.a || t.list) a.append(foundList(t.src.slice(0, 8))); if (t.a) { const k = quick(t.q)[0], v = split(t.a).v; if (k && k.s.length && ((k.v === '불가' && /가능/.test(v)) || (k.v === '가능' && v === '불가'))) a.append(el('p', 'note bad', '미리 정리해 둔 기준과 판정이 다릅니다. 질문과 맞는지 원문을 확인해 주세요.'), quickCard(k)); const p = papers(t); if (p) a.append(p); }
   const f = el('div', 'foot'); 
   if (t.a) { f.append(btn('ghost', '답변 복사', b => copy(plain(t), b, '답변 복사'))); const ci = cited(t.a); if (ci.length > 1) f.append(btn('ghost', '인용한 원문 ' + ci.length + '곳', () => show(ci.map(i => S.byId.get(i)), '인용한 원문 ' + ci.length + '곳', t.a))); f.append(btn('ghost', '찾은 원문 모두', () => show(t.src.map(i => S.byId.get(i)).filter(Boolean), '질문과 관련된 원문 ' + t.src.length + '곳'))); if (window.Reports) { const rb = btn('text', t.rep ? '신고했습니다' : '답이 이상해요', () => { if (!a.querySelector('.rep')) { const box = reportBox(t, () => { rb.textContent = '신고했습니다'; rb.disabled = true; }); f.after(box); box.scrollIntoView({ block: 'nearest' }); } }); rb.disabled = !!t.rep; f.append(rb); } }
-  if (t.bad || (!t.a && !t.only)) f.append(btn('ghost', '다시 묻기', () => { if (busy) return; turns.splice(turns.indexOf(t), 1); w.remove(); ask(t.q, !AI, t.gid); }));
+  if (t.bad || t.old || (!t.a && !t.only)) f.append(btn('ghost', t.old ? '새로 묻기' : '다시 묻기', () => { if (busy) return; turns.splice(turns.indexOf(t), 1); w.remove(); ask(t.q, !AI, t.gid, true); }));
   if (f.children.length) a.append(f);
   if (t.a && t.g) { const done = turns.map(x => x.q).concat(t.q), l = t.g.flatMap(i => { const g = GD.find(x => x.id === i); return g ? g.ask.map(x => [x, i]) : []; }).filter(x => !done.includes(x[0])).slice(0, 3); if (l.length) { const n = el('div', 'nexts'); n.append(el('span', '', '이어서 묻기'), ...l.map(([x, i]) => btn('pill', x, () => ask(x, !AI, i)))); w.append(n); } }
 }
@@ -461,10 +486,11 @@ function backed(s, src) {
   return s.split('\n').map(l => { const ids = cited(l), A = [...amts(l.replace(TOK, ''))].filter(a => a >= 1000); if (!ids.length || !A.length || ids.some(i => A.some(a => won(S.byId.get(i)).has(a)))) return l;
     const W = words(l), best = src.map(i => S.byId.get(i)).filter(d => d && A.some(a => won(d).has(a))).map(d => [d.id, W.filter(w => d.x.includes(w)).length]).filter(x => x[1]).sort((a, b) => b[1] - a[1])[0]; return best ? l.trimEnd() + ' [[' + best[0] + ']]' : l; }).join('\n');
 }
-async function ask(q, only = !AI, gid) {
+async function ask(q, only = !AI, gid, fresh) {
   q = q.trim().slice(0, 1500); if (!q || busy || !S) return; at.chat = { q: '', y: 0 }; nav('chat'); if (view !== 'chat') route(); // 주소가 바뀌기를 기다리지 않는다
+  if (!only && !fresh && q.length > 9) { const k = flat(q), o = hist().find(t => !t.fu && flat(t.q) === k && Date.now() - (t.at || 0) < 14 * 864e5); if (o) { $('in').value = ''; size(); return reopen(o); } } // 두 주 안에 같은 질문으로 받은 답이 있으면 그대로 보여 준다
   $('hello').hidden = true; $('new').hidden = false; $('in').value = ''; size(); if (!wide.matches && document.activeElement) document.activeElement.blur();
-  const prev = turns.length ? turns[turns.length - 1].q : '', ds = S.pick(q, prev), kd = (quick(q)[0] || { s: [] }).s.map(i => S.byId.get(i)).filter(d => d && !ds.includes(d)), t = { q, a: '', src: (ds.push(...kd), ds.map(d => d.id)), only: !!only, gid };
+  const prev = turns.length ? turns[turns.length - 1].q : '', ds = S.pick(q, prev), kd = (quick(q)[0] || { s: [] }).s.map(i => S.byId.get(i)).filter(d => d && !ds.includes(d)), t = { q, a: '', src: (ds.push(...kd), ds.map(d => d.id)), only: !!only, gid, at: Date.now(), fu: turns.length ? 1 : 0 };
   if (only) { t.src = S.rank(q, 8).map(d => d.id); t.note = t.src.length ? '질문과 가까운 원문입니다. 누르면 전문이 열립니다.' : '맞는 원문을 찾지 못했습니다. 다른 낱말로 찾아 보세요.'; turns.push(t); draw(t); $('main').append(t.el); top(t); save(); return; }
   t.el = el('article', 'turn'); const c = el('div', 'ans'), a = el('div', 'a'), w = el('div', 'wait', `관련 원문 ${ds.length}곳을 찾아 읽고 있습니다. 보통 5초에서 30초쯤 걸립니다.`), late = setTimeout(() => { w.textContent = '답이 평소보다 늦습니다. 1분 넘게 걸리기도 합니다.'; }, 30000), pre = el('div', 'pre'), m = el('div'); const qk = [...solve(q), ...quick(q)].slice(0, 1), gm = guideFor(t).m.slice(0, 2); pre.append(el('p', 'p', '기다리는 동안 먼저 볼 수 있습니다'), ...qk.map(quickCard)); if (gm.length) pre.append(goLinks(gm)); pre.append(foundList(t.src.slice(0, 4))); a.append(w, pre, m); c.append(a); t.el.append(el('div', 'q', q), c); $('main').append(t.el); top(t);
   const ctl = busy = new AbortController(), my = gen; $('main').setAttribute('aria-busy', 'true'); $('go').textContent = '멈춤'; $('find2').disabled = true;
@@ -483,17 +509,28 @@ const askTop = () => { const v = $('ask').value; if (!v.trim()) { $('ask').focus
 // 엔터: 낱말만 적었으면 화면에 나온 답이나 서류철로, 문장이면 묻기로
 const askEnter = () => { const v = $('ask').value.trim(); if (v && noun(v)) { const n = quick(v).length + solve(v).length, m = match(v).map(x => x.g), h = m.length ? m : partial(v); if (n) { $('ask').blur(); return; } if (h.length === 1) { location.hash = '#g-' + h[0].id; return; } if (h.length) { $('ask').blur(); return; } } askTop(); };
 $('ask').oninput = findType; $('askX').onclick = () => { $('ask').value = ''; findType(); $('ask').focus(); }; enter($('ask'), askEnter); $('askF').onsubmit = e => { e.preventDefault(); askTop(); };
-$('new').onclick = () => { gen++; if (busy) busy.abort(); busy = null; idle(); document.querySelectorAll('.turn').forEach(n => n.remove()); turns = []; save(); if (!$('box').hidden) hide(); $('hello').hidden = false; $('new').hidden = true; $('main').scrollTop = 0; if (wide.matches) $('in').focus(); };
+$('new').onclick = () => { gen++; if (busy) busy.abort(); busy = null; idle(); document.querySelectorAll('.turn').forEach(n => n.remove()); keepHist(turns); turns = []; save(); pastDraw(); if (!$('box').hidden) hide(); $('hello').hidden = false; $('new').hidden = true; $('main').scrollTop = 0; if (wide.matches) $('in').focus(); };
+// 도움말: 처음 온 사람이 알아야 할 것만 옆 서류철에 적는다
+function help() {
+  const w = el('section', 'src help'), sec = (t, ...l) => w.append(el('h3', '', t), ...l.map(x => { if (typeof x !== 'string') return x; const p = el('p'), i = x.indexOf(': '); if (i > 0 && i < 8) p.append(el('b', '', x.slice(0, i)), x.slice(i + 1)); else p.textContent = x; return p; }));
+  sec('이렇게 씁니다', '찾아보기: 낱말을 적으면 바로 답이 나옵니다. ‘커피 20명’처럼 숫자를 함께 적으면 한도까지 계산합니다. 서류철을 열면 계산기와 필요한 서류가 있습니다.', '대화: 문장으로 물으면 AI가 두 문서를 읽고 쪽수와 함께 답합니다.', '예산표: 비목과 인원을 넣으면 추진계획서에 붙일 산출내역 표가 나옵니다.', '원문, 서식: 두 문서를 쪽 그림 그대로 보고, 서식 26개를 받습니다.' + (wide.matches ? ' 어느 화면에서든 / 글쇠를 누르면 찾기 칸으로 갑니다.' : ''));
+  sec('도장의 뜻', ...Object.entries(VER).map(([k, v]) => { const p = el('p'); p.append(el('span', 'pv2 ' + v[0], k), v[2]); return p; }), (() => { const p = el('p'); p.append(el('span', 'pv2 calc2', '계산'), '적은 숫자로 한도를 계산한 값입니다'); return p; })());
+  sec('AI의 답은 초안입니다', '대화의 답은 AI가 쓴 초안이라 틀릴 수 있습니다. 결재 전에 쪽수를 눌러 원문을 확인하고, 답이 이상하면 답 아래의 ‘답이 이상해요’로 알려 주세요.', IN ? '찾아보기의 바로 답과 안내장, 예산표는 AI를 쓰지 않고 사람이 원문에서 옮겨 둔 기준입니다.' : '무료 AI라 팀 전체가 하루에 100개쯤 답을 받을 수 있고, 오전 9시에 다시 채워집니다. 찾아보기의 바로 답과 안내장, 예산표는 AI를 쓰지 않아 한도와 상관없습니다.', '같은 질문을 두 주 안에 다시 하면 지난 답을 그대로 보여 줍니다. 새 답이 필요하면 ‘새로 묻기’를 누르세요.');
+  sec('이 기기에만 남는 것', '대화와 지난 질문, 예산표, 챙긴 서류 표시는 지금 쓰는 기기에만 남습니다. 다른 기기에서는 보이지 않고, 인터넷 사용 기록을 지우면 함께 지워집니다.', '이름, 주민등록번호, 계좌번호는 적지 마세요.');
+  if (!IN) sec('휴대폰 홈 화면에 두기', '아이폰은 Safari의 공유 단추에서, 안드로이드는 Chrome 메뉴에서 ‘홈 화면에 추가’를 누르면 앱처럼 열립니다. 아이폰에서는 처음 한 번 팀 암호를 다시 넣습니다.');
+  w.append(el('p', 'p', '기준 문서: ' + LONG.J + ' 80쪽, ' + LONG.G + ' 52쪽. 화면을 고친 날 2026.12.25.')); panel('mix', '도움말', [w]);
+}
+$('help').onclick = help;
 $('goBud').onclick = () => nav('budget'); $('reps').onclick = reportList; if (!window.Reports) $('reps').hidden = true;
-const EX = ['외부 강사 특강 2시간이면 강사료는 얼마까지 되나요?', '1,500만 원짜리 실습 장비를 사려면 어떤 절차와 서류가 필요한가요?', '강의자료 PPT에 원고료를 줘도 되나요?', '참여율을 높이려고 커피 쿠폰을 나눠줘도 되나요?', '남은 사업비를 내년으로 이월할 수 있나요?'];
-$('ex').append(...EX.map(x => btn('pill', x, () => ask(x))));
+const EX = [['얼마까지 되나요', 0, ['외부 강사 특강 2시간이면 강사료는 얼마까지 되나요?', '학생 출장 때 식비와 교통비는 얼마인가요?']], ['써도 되나요', 1, ['참여율을 높이려고 커피 쿠폰을 나눠줘도 되나요?', '강의자료 PPT에 원고료를 줘도 되나요?']], ['어떻게 하나요', 2, ['1,500만 원짜리 실습 장비를 사려면 어떤 절차와 서류가 필요한가요?', '남은 사업비를 내년으로 이월할 수 있나요?']]];
+$('ex').append(...EX.map(([t, g, l]) => { const c = el('div', 'exc g' + g); c.append(el('h3', '', t), ...l.map(x => btn('', x, () => ask(x)))); return c; }));
 
 // ---------- 시작 ----------
 (async () => {
   try { DOCS = await loadDocs(); S = GuideSearch.build(DOCS); } catch (e) { document.querySelector('.app').hidden = false; $('find').hidden = false; $('find').prepend(el('p', 'note bad', '원문 자료를 불러오지 못했습니다. 새로고침해 주세요.')); return; }
   const [g] = await Promise.all([take('f/guide.enc').then(b => JSON.parse(new TextDecoder().decode(b))).catch(() => null), listed().catch(() => null)]); if (g) { GD = g.guides; META = g; BUD = makeBudget({ $, el, btn, won, store, GD, META, tag, S, src1, get, form, merged, stages, copy, nav }); findDraw(); } else $('rack').append(el('p', 'note bad', '안내장을 불러오지 못했습니다. 새로고침하거나 원문에서 찾아 주세요.'));
   findType(); const old = store.get(KEY, []); turns = (Array.isArray(old) ? old : []).filter(t => t && t.q && Array.isArray(t.src)).map(({ el, ...t }) => ({ ...t, src: t.src.filter(i => S.byId.has(i)) }));
-  if (turns.length) { $('hello').hidden = true; turns.forEach(t => { draw(t); $('main').append(t.el); }); }
+  if (turns.length) { $('hello').hidden = true; turns.forEach(t => { draw(t); $('main').append(t.el); }); } pastDraw();
   route();
 })();
 }

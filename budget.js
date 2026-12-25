@@ -18,7 +18,7 @@ window.makeBudget = ({ $, el, btn, won, store, GD, META, tag, S, src1, get, form
   // ---------- 화면 ----------
   const digits = (i, max) => { const n = Math.min(+i.value.replace(/\D/g, ''), max); i.value = i.value.replace(/\D/g, '') ? won(n) : ''; return n; };
   const box = (v, unit, label, w, max, fn) => { const s = el('label', 'bi'), i = el('input'); i.inputMode = 'numeric'; i.autocomplete = 'off'; i.value = v || v === 0 ? won(v) : ''; i.style.width = w; i.setAttribute('aria-label', label); i.onfocus = () => i.select(); i.oninput = () => fn(digits(i, max)); s.append(i, el('span', '', unit)); return s; };
-  let refresh = () => {};
+  let refresh = () => {}, open = false;
   function rowCard(r, again) {
     const it = ITEMS[r.k], c = el('article', 'br g' + G(r.k)), h = el('div', 'bh'), nm = el('input', 'bn'), amt = el('strong'), x = btn('clr', null, () => { B.rows.splice(B.rows.indexOf(r), 1); save(); again(); }); x.setAttribute('aria-label', (name(r) || '항목') + ' 빼기'); x.append($('askX').firstElementChild.cloneNode(true));
     nm.value = name(r); nm.setAttribute('aria-label', '지출항목 이름'); nm.placeholder = '지출항목'; nm.setAttribute('list', 'budNames'); nm.oninput = () => { r.n = nm.value; save(); refresh(); }; h.append(nm, amt, x); c.append(h);
@@ -53,12 +53,12 @@ window.makeBudget = ({ $, el, btn, won, store, GD, META, tag, S, src1, get, form
     try { const s = getSelection(), r = document.createRange(); r.selectNode(t()); s.removeAllRanges(); s.addRange(r); const ok = document.execCommand('copy'); s.removeAllRanges(); if (ok) return done(true); } catch (e) {}
     try { await navigator.clipboard.writeText(plain()); done(true); } catch (e) { done(false); }
   }
-  function draw() {
-    const L = el('section', 'gl'), R = el('section', 'gr'), list = el('div', 'bl'), chips = el('div', 'bc'), com = el('div', 'nums bcom'), again = () => draw();
+  function draw(keep) {
+    if (!keep) open = false; const L = el('section', 'gl'), R = el('section', 'gr'), list = el('div', 'bl'), chips = el('div', 'bc'), com = el('div', 'nums bcom'), again = () => draw(1);
     [['s', '학생', '명'], ['t', '교직원, 외부인사', '명'], ['r', '횟수', '회']].forEach(([k, t, u]) => { const d = el('div', 'num'); d.append(el('span', 'nl', t), box(B.c[k], u, t, '2.6em', 9999, n => { B.c[k] = n; save(); refresh(); })); com.append(d); });
-    ORDER.forEach(k => { const it = ITEMS[k]; chips.append(btn('wb g' + G(k), it.c || it.n, () => { add(k); draw(); const c = $('budIn').querySelector('.br:last-child'); c.scrollIntoView({ block: 'nearest' }); if (k === 'etc') c.querySelector('.bn').focus(); })); });
+    ORDER.forEach(k => { const it = ITEMS[k]; chips.append(btn('wb g' + G(k), it.c || it.n, () => { add(k); open = true; draw(1); const c = $('budIn').querySelector('.br:last-child'); c.scrollIntoView({ block: 'nearest' }); if (k === 'etc') c.querySelector('.bn').focus(); })); });
     const cards = B.rows.map(r => rowCard(r, again)); list.append(...cards);
-    L.append(el('h1', '', '예산표 만들기'), el('p', 'lead', '비목을 누르면 한도에 맞춰 계산합니다. 인원을 바꾸면 모두 다시 계산합니다.'), com, el('p', 'lb', '들어가는 비목'), chips); if (cards.length) L.append(list); 
+    L.append(el('h1', '', '예산표 만들기'), el('p', 'lead', '비목을 누르면 한도에 맞춰 계산합니다. 인원을 바꾸면 모두 다시 계산합니다.'), com, el('p', 'lb', '들어가는 비목'), chips); if (cards.length) L.append(list, btn('bcopen', '+ 비목 더하기', () => { open = true; L.classList.add('open'); chips.scrollIntoView({ block: 'nearest' }); })); L.classList.toggle('has', !!cards.length); L.classList.toggle('open', open);
     const tot = el('div', 'res btot'), tn = el('div', 'rn'), th = el('div', 'rh'), hv = box(B.have, '원', '배정받은 예산', '8em', 9999999999, n => { B.have = n; save(); refresh(); }), hw = el('div', 'bhave'), sh = el('div', 'scroll'), ck = el('div', 'notes'), docs = el('div'), act = el('div', 'acts'); if (!B.have) hv.firstChild.value = ''; hv.firstChild.placeholder = '금액'; hw.append(el('span', '', '배정받은 예산'), hv); tot.append(el('div', 'rt', '총계'), tn, hw, th); tot.setAttribute('aria-live', 'polite');
     let sure = 0; act.append(btn('btn', '표 복사', b => copyTable(b, () => sh.firstChild)), btn('ghost', '모두 비우기', b => { if (!sure) { sure = 1; b.textContent = '한 번 더 누르면 비웁니다'; setTimeout(() => { sure = 0; if (b.isConnected) b.textContent = '모두 비우기'; }, 4000); return; } B = { ...BLANK(), c: B.c }; save(); draw(); }));
     if (B.rows.length) { const f = get('01'), how = el('p', 'lead bhow', '추진계획서의 ‘5. 예산 산출내역’에 붙여 넣으세요. '); if (f) { f.textContent = '추진계획서 서식 받기'; how.append(f); } R.append(tot, act, how, sh, ck); }
@@ -71,5 +71,5 @@ window.makeBudget = ({ $, el, btn, won, store, GD, META, tag, S, src1, get, form
     docs.className = 'bdocs'; const bar = el('div', 'bbar'), bn = el('strong'); bar.append(el('span', '', '총계'), bn, btn('btn', '표 보기', () => tot.scrollIntoView({ block: 'start' }))); bar.hidden = !B.rows.length; const old = refresh; refresh = () => { old(); bn.textContent = won(total()) + '원'; }; refresh(); $('budIn').replaceChildren(L, R, docs); const f = $('budget'); f.querySelector('.bbar')?.remove(); f.append(bar); if (B.rows.length && window.IntersectionObserver) new IntersectionObserver(([e]) => { bar.style.display = e.boundingClientRect.top < (e.rootBounds ? e.rootBounds.bottom : innerHeight) ? 'none' : ''; }, { root: f }).observe(tot); // 아래 총계가 보이면 감춘다
   }
   const dlst = el('datalist'); dlst.id = 'budNames'; dlst.append(...names.map(n => { const o = el('option'); o.value = n; return o; })); document.body.append(dlst); badge();
-  return { draw, add, has: () => B.rows.length };
+  return { draw: () => draw(), add, has: () => B.rows.length, total };
 };
