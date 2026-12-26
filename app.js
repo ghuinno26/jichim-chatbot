@@ -386,14 +386,14 @@ function toc() {
 $('docQ').oninput = () => { toc(); $('toc').scrollTop = 0; };
 
 // ---------- 화면 옮기기 (주소 끝의 #이름) ----------
-const PAGE = { find: 'find', guide: 'guide', budget: 'budget', chat: 'main', G: 'toc', J: 'toc', F: 'toc' }, NAVV = { find: 'find', guide: 'find', budget: 'budget', chat: 'chat', G: 'doc', J: 'doc', F: 'forms' }, HASH = { find: '#find', budget: '#budget', chat: '#chat', G: '#G', J: '#J', F: '#forms' };
+const PAGE = { find: 'find', guide: 'guide', budget: 'budget', fix: 'fix', chat: 'main', G: 'toc', J: 'toc', F: 'toc' }, NAVV = { find: 'find', guide: 'find', budget: 'budget', fix: 'fix', chat: 'chat', G: 'doc', J: 'doc', F: 'forms' }, HASH = { find: '#find', budget: '#budget', fix: '#fix', chat: '#chat', G: '#G', J: '#J', F: '#forms' };
 const nav = (k, id) => { const h = k === 'guide' ? '#g-' + id : HASH[k]; if (location.hash === h) route(); else location.hash = h; };
 function route() {
-  if (!S) return; const h = location.hash, m = h.match(/^#g-(\w+)$/), g = m && GD.find(x => x.id === m[1]), k = g ? 'guide' : Object.keys(HASH).find(x => HASH[x] === h) || 'find'; if (k === view && (!g || g === cur)) return;
+  if (!S) return; const h = location.hash, m = h.match(/^#g-(\w+)$/), g = m && GD.find(x => x.id === m[1]), k = g ? 'guide' : Object.keys(HASH).find(x => HASH[x] === h && (x !== 'fix' || window.Reports)) || 'find'; if (k === view && (!g || g === cur)) return;
   if (view) at[view === 'guide' ? 'guide' + cur.id : view] = { q: $('docQ').value, y: $(PAGE[view]).scrollTop }; if (!$('box').hidden) shut();
-  view = k; document.body.dataset.v = k; for (const v of ['find', 'guide', 'budget', 'chat', 'doc']) $(v).hidden = v !== (DOCV.includes(k) ? 'doc' : k);
+  view = k; document.body.dataset.v = k; for (const v of ['find', 'guide', 'budget', 'fix', 'chat', 'doc']) $(v).hidden = v !== (DOCV.includes(k) ? 'doc' : k);
   document.querySelectorAll('.nav a').forEach(a => { if (a.dataset.v === NAVV[k]) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-  if (g) guideDraw(g); if (k === 'budget') BUD.draw(); if (k === 'find') heroDraw(); $('new').hidden = k !== 'chat' || !turns.length; document.title = (g ? g.name + ' 안내장' : { find: '찾아보기', budget: '예산표', chat: '대화', G: DOC.G[0], J: DOC.J[0], F: '서식' }[k]) + ' · 사업비 지침 챗봇';
+  if (g) guideDraw(g); if (k === 'budget') BUD.draw(); if (k === 'fix') fixDraw(); if (k === 'find') heroDraw(); $('new').hidden = k !== 'chat' || !turns.length; document.title = (g ? g.name + ' 안내장' : { find: '찾아보기', budget: '예산표', fix: '답이 이상해요', chat: '대화', G: DOC.G[0], J: DOC.J[0], F: '서식' }[k]) + ' · 사업비 지침 챗봇';
   const o = at[g ? 'guide' + g.id : k] || { q: '', y: 0 };
   if (DOCV.includes(k)) { $('folder').dataset.k = k; $('folder').classList.toggle('t0', k !== 'J'); for (const x of DOCV) { $('t-' + x).hidden = (x === 'F') !== (k === 'F'); if (x === k) $('t-' + x).setAttribute('aria-current', 'page'); else $('t-' + x).removeAttribute('aria-current'); }
     $('hint').firstElementChild.textContent = k === 'F' ? '서식 이름을 누르면 미리 볼 수 있습니다' : '항목을 누르면 원문이 여기에 열립니다'; $('hint').lastElementChild.textContent = k === 'F' ? IN ? '압축 파일을 풀면 한글 파일이 나옵니다.' : '내려받은 파일은 한글에서 바로 고쳐 쓸 수 있습니다.' : '제목에 없는 낱말도 ‘이 문서에서 찾기’로 찾을 수 있습니다.'; $('docQ').placeholder = k === 'F' ? '서식 찾기' : '이 문서에서 찾기'; $('docQ').value = o.q; $('docT').replaceChildren(DOC[k][0], el('small', '', DOC[k][1])); toc(); }
@@ -445,23 +445,49 @@ const WHY = ['금액이 틀렸어요', '서류가 빠졌어요', '판정이 달�
 function reportBox(t, done) {
   const f = el('form', 'rep'), x = el('textarea'), p = el('input'), send = btn('btn', '보내기'), msg = el('p', 'tiny'), r = el('div', 'r'); let w = 0; f.append(el('strong', '', '어떤 점이 이상한가요?'), seg(WHY, 0, i => { w = i; }, 'plain wrap')); x.rows = 2; x.maxLength = 500; x.placeholder = '맞는 내용을 알면 적어 주세요 (안 적어도 됩니다)'; x.setAttribute('aria-label', '맞는 내용'); p.type = 'password'; p.placeholder = '팀 암호'; p.setAttribute('aria-label', '팀 암호'); p.autocomplete = 'current-password'; p.hidden = Reports.ready();
   msg.textContent = '질문과 답이 팀 저장 공간에 모이고, 팀 암호를 아는 사람이 볼 수 있습니다.' + (p.hidden ? '' : ' 이 기기에서는 처음이라 팀 암호가 필요합니다.'); send.type = 'submit'; r.append(send, btn('ghost', '취소', () => f.remove())); f.append(x, p, msg, r);
-  f.onsubmit = async e => { e.preventDefault(); send.disabled = true; send.textContent = '보내는 중'; try { if (!p.hidden && !await Reports.join(p.value)) { msg.textContent = '팀 암호가 맞지 않습니다. 다시 넣어 주세요.'; return; } await Reports.add({ q: t.q, a: t.a.slice(0, 4000), why: WHY[w], memo: x.value.trim() }); f.replaceWith(el('p', 'note', '보냈습니다. 찾아보기 화면 아래 ‘신고한 답 보기’에 모입니다.')); t.rep = 1; save(); done(); } catch (err) { console.warn('[지침 챗봇] 신고 실패', err); msg.textContent = '보내지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.'; } finally { send.disabled = false; send.textContent = '보내기'; } };
+  f.onsubmit = async e => { e.preventDefault(); send.disabled = true; send.textContent = '보내는 중'; try { if (!p.hidden && !await Reports.join(p.value)) { msg.textContent = '팀 암호가 맞지 않습니다. 다시 넣어 주세요.'; return; } await Reports.add({ q: t.q, a: t.a.slice(0, 4000), why: WHY[w], memo: x.value.trim() }); f.replaceWith(el('p', 'note', '보냈습니다. ‘답이 이상해요’ 메뉴에 모입니다.')); t.rep = 1; save(); done(); fixLoad(1).catch(() => 0); } catch (err) { console.warn('[지침 챗봇] 신고 실패', err); msg.textContent = '보내지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.'; } finally { send.disabled = false; send.textContent = '보내기'; } };
   return f;
 }
-async function reportList() {
-  const w = el('section', 'src'), draw = async () => {
-    w.replaceChildren(el('p', 'p', '불러오는 중입니다.')); let l; try { l = await Reports.list(); } catch (e) { w.replaceChildren(el('p', 'note bad', '불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.')); return; }
-    if (!l.length) { w.replaceChildren(el('h3', '', '신고한 답이 없습니다'), el('p', 'p', '답 아래 ‘답이 이상해요’를 누르면 여기에 모입니다.')); return; }
-    const all = btn('ghost sm', '모두 복사', b => copy(l.map(r => '[' + r.why + '] ' + new Date(r.ts).toLocaleString('ko-KR') + '\n질문: ' + r.q + (r.memo ? '\n맞는 내용: ' + r.memo : '') + '\n답: ' + r.a).join('\n\n----\n\n'), b, '모두 복사')), h = el('div', 'dlrow'); h.append(all); w.replaceChildren(el('h3', '', '신고한 답 ' + l.length + '건'), el('p', 'p', '모두 복사해 Claude에게 주면 고칠 곳을 찾을 수 있습니다.'), h);
-    l.forEach(r => { const c = el('div', 'rcard'), d = el('details'), s = el('summary', '', '답 보기'), a = el('div'); fill(a, r.a, false, r.q); d.append(s, a); c.append(el('p', 'p', new Date(r.ts).toLocaleString('ko-KR', { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' · ' + r.why), el('strong', '', r.q)); if (r.memo) c.append(el('p', 'memo', r.memo)); let sure = 0; c.append(d, btn('ghost sm', '고쳤으니 지우기', async b => { if (!sure) { sure = 1; b.textContent = '한 번 더 누르면 지웁니다'; setTimeout(() => { sure = 0; b.textContent = '고쳤으니 지우기'; }, 3000); return; } b.disabled = true; try { await Reports.del(r.id); draw(); } catch (e) { b.disabled = false; b.textContent = '지우지 못했습니다'; } })); w.append(c); });
-  };
-  panel('mix', '신고한 답', [w]);
-  if (Reports.ready()) return draw(); const f = el('form', 'rep'), p = el('input'), m = el('p', 'tiny', '이 기기에서는 처음이라 팀 암호가 필요합니다.'), b = btn('btn', '열기'); b.type = 'submit'; p.type = 'password'; p.placeholder = '팀 암호'; p.setAttribute('aria-label', '팀 암호'); p.autocomplete = 'current-password'; f.append(p, m, b); w.append(f);
-  f.onsubmit = async e => { e.preventDefault(); b.disabled = true; try { if (await Reports.join(p.value)) draw(); else m.textContent = '팀 암호가 맞지 않습니다. 다시 넣어 주세요.'; } catch (x) { m.textContent = '연결하지 못했습니다. 다시 눌러 주세요.'; } b.disabled = false; };
+// 답이 이상해요 메뉴: 신고가 모이고, 바로잡은 내용은 같은 질문의 답 위에 모두에게 보인다
+const FIXK = 'jichim-fix', FIXS = ['확인 전', '바로잡음', '모두']; let FIX = [], fixTab = 0;
+{ const c = store.get(FIXK, {}); if (c && Array.isArray(c.l)) FIX = c.l; }
+const fixFor = q => FIX.find(r => r.done && r.fix && qkey(r.q) === qkey(q));
+const fixBadge = () => { const b = $('fixN'), n = FIX.filter(r => !r.done).length; if (b) { b.hidden = !n; b.textContent = n; } };
+async function fixLoad(force) { // 저장 공간을 아끼려고 30분에 한 번만 새로 읽는다
+  if (!window.Reports || !Reports.ready()) return FIX; const c = store.get(FIXK, {}) || {}; if (!force && c.at && Date.now() - c.at < 18e5) { fixBadge(); return FIX; }
+  FIX = (await Reports.list()).filter(r => r && r.q); store.set(FIXK, { at: Date.now(), l: FIX.map(({ a, ...r }) => r) }); fixBadge(); if (!busy) turns.forEach(t => { if (t.el) draw(t); }); return FIX;
+}
+const fixNote = r => { const n = el('div', 'fixn'); n.append(el('strong', '', '팀에서 바로잡은 내용'), el('p', '', r.fix), el('span', '', day(r.fts || r.ts) + '에 적음. 아래 답과 다르면 이 내용을 먼저 확인하세요.')); return n; };
+async function fixDraw() {
+  const box = $('fixIn'), L = el('section', 'gl'), R = el('section', 'gr'); L.append(el('h1', '', '답이 이상해요'), el('p', 'lead', '틀린 답을 알려 주면 여기에 모입니다. 맞는 내용을 적어 두면 같은 질문을 한 팀원 모두에게 답 위에 보입니다.')); box.replaceChildren(L, R);
+  if (!Reports.ready()) { const f = el('form', 'rep'), p = el('input'), m = el('p', 'tiny', '이 기기에서는 처음이라 팀 암호가 필요합니다.'), b = btn('btn', '열기'); b.type = 'submit'; p.type = 'password'; p.placeholder = '팀 암호'; p.setAttribute('aria-label', '팀 암호'); p.autocomplete = 'current-password'; f.append(p, m, b); L.append(f);
+    f.onsubmit = async e => { e.preventDefault(); b.disabled = true; try { if (await Reports.join(p.value)) return fixDraw(); m.textContent = '팀 암호가 맞지 않습니다. 다시 넣어 주세요.'; } catch (x) { m.textContent = '연결하지 못했습니다. 다시 눌러 주세요.'; } b.disabled = false; }; return; }
+  const f = el('form', 'rep'), q = el('input'), x = el('textarea'), send = btn('btn', '보내기'), m = el('p', 'tiny', '팀 암호를 아는 사람이 볼 수 있습니다. 이름과 계좌번호는 적지 마세요.'); let w = 0;
+  q.placeholder = '어떤 질문의 답인가요?'; q.maxLength = 300; q.setAttribute('aria-label', '질문'); x.rows = 3; x.maxLength = 500; x.placeholder = '맞는 내용이나 이상한 점'; x.setAttribute('aria-label', '맞는 내용이나 이상한 점'); send.type = 'submit'; f.append(el('strong', '', '직접 알리기'), q, seg(WHY, 0, i => { w = i; }, 'plain wrap'), x, m, send);
+  const past = [...turns.filter(t => t.a && !t.rep), ...hist()].reduce((l, t) => l.some(y => y.q === t.q) ? l : [...l, t], []).slice(0, 5);
+  if (past.length) { const d = el('div', 'pills'); d.append(...past.map(t => btn('pill', t.q, () => { q.value = t.q; x.focus(); }))); f.insertBefore(d, q); f.insertBefore(el('p', 'p', '최근 받은 답에서 고르거나 질문을 적으세요'), d); }
+  f.onsubmit = async e => { e.preventDefault(); const v = q.value.trim(); if (!v) { q.focus(); m.textContent = '어떤 질문인지 적어 주세요.'; return; } if (!x.value.trim()) { x.focus(); m.textContent = '맞는 내용이나 이상한 점을 적어 주세요.'; return; } send.disabled = true; const t = past.find(t => t.q === v) || ready(v); try { await Reports.add({ q: v, a: ((t && t.a) || '').slice(0, 4000), why: WHY[w], memo: x.value.trim() }); fixTab = 0; await fixLoad(1); fixDraw(); } catch (err) { send.disabled = false; m.textContent = '보내지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.'; } };
+  L.append(f); R.append(el('p', 'p', '불러오는 중입니다.')); try { await fixLoad(1); } catch (e) { R.replaceChildren(el('p', 'note bad', '불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.')); return; } fixList(R);
+}
+function fixList(R) {
+  const n = [FIX.filter(r => !r.done).length, FIX.filter(r => r.done).length, FIX.length], l = FIX.filter(r => fixTab === 2 || !!r.done === (fixTab === 1)), list = el('div');
+  R.replaceChildren(seg(FIXS.map((s, i) => s + ' ' + n[i]), fixTab, i => { fixTab = i; fixList(R); }, 'plain'), list);
+  if (!l.length) { list.append(el('p', 'note', fixTab === 1 ? '아직 바로잡은 답이 없습니다.' : '확인할 신고가 없습니다. 대화에서 답 아래 ‘답이 이상해요’를 눌러도 여기에 모입니다.')); return; }
+  l.forEach(r => {
+    const c = el('div', 'rcard'), top1 = el('p', 'p'), act = el('div', 'dlrow'); top1.append(el('span', 'pv2 ' + (r.done ? 'ok' : 'cond'), r.done ? '바로잡음' : '확인 전'), ' ' + day(r.ts) + (r.why ? ' · ' + r.why : '')); c.append(top1, el('strong', '', r.q)); if (r.memo) c.append(el('p', 'memo', r.memo)); if (r.fix) c.append(fixNote(r));
+    if (r.a) { const d = el('details'), a = el('div'); fill(a, r.a, false, r.q); d.append(el('summary', '', '그때 받은 답 보기'), a); c.append(d); }
+    const put = async (o, b) => { const { done, fix, fts, ...base } = r; b.disabled = true; try { await Reports.put({ ...base, ...o }); await fixLoad(1); fixList(R); } catch (e) { b.disabled = false; b.textContent = '저장하지 못했습니다'; } };
+    act.append(btn('ghost sm', r.fix ? '고쳐 적기' : '맞는 내용 적기', () => { const f = el('form', 'rep'), x = el('textarea'), s = btn('btn', '저장'), g = el('div', 'r'); x.rows = 3; x.maxLength = 500; x.value = r.fix || r.memo || ''; x.setAttribute('aria-label', '맞는 내용'); s.type = 'submit'; g.append(s, btn('ghost', '취소', () => fixList(R))); f.append(el('strong', '', '맞는 내용'), x, el('p', 'tiny', '같은 질문을 한 팀원 모두에게 답 위에 보입니다. 근거 쪽수를 함께 적어 주세요.'), g); f.onsubmit = e => { e.preventDefault(); if (x.value.trim()) put({ done: 1, fix: x.value.trim(), fts: Date.now() }, s); else x.focus(); }; act.replaceWith(f); x.focus(); }));
+    if (r.done) act.append(btn('ghost sm', '확인 전으로', b => put({}, b))); else act.append(btn('ghost sm', '답이 맞음', b => put({ done: 1, fts: Date.now() }, b)));
+    act.append(btn('ghost sm', '다시 물어보기', () => ask(r.q))); let sure1 = 0; act.append(btn('text', '지우기', async b => { if (!sure1) { sure1 = 1; b.textContent = '한 번 더 누르면 지웁니다'; setTimeout(() => { sure1 = 0; if (b.isConnected) b.textContent = '지우기'; }, 4000); return; } b.disabled = true; try { await Reports.del(r.id); await fixLoad(1); fixList(R); } catch (e) { b.disabled = false; b.textContent = '지우지 못했습니다'; } }));
+    c.append(act); list.append(c);
+  });
+  list.append(btn('ghost sm', '모두 복사', b => copy(l.map(r => '[' + (r.done ? '바로잡음' : '확인 전') + '] ' + (r.why || '') + '\n질문: ' + r.q + (r.memo ? '\n신고 내용: ' + r.memo : '') + (r.fix ? '\n맞는 내용: ' + r.fix : '') + (r.a ? '\n답: ' + r.a : '')).join('\n\n----\n\n'), b, '모두 복사')));
 }
 function draw(t) {
   const w = t.el || (t.el = el('article', 'turn')); w.textContent = ''; w.append(el('div', 'q', t.q)); const c = el('div', 'ans'), a = el('div', 'a'); w.append(c);
   if (t.a) { const m = el('div'); fill(m, t.a, false, t.q); const b = m.querySelector('.ban'); if (b) c.append(b); a.append(...m.childNodes); }
+  { const r = t.a && fixFor(t.q); if (r) a.prepend(fixNote(r)); }
   if (t.pre) a.prepend(el('p', 'note', '두 문서와 대조해 미리 써 둔 답입니다. AI 한도를 쓰지 않습니다.'));
   if (t.note) a.prepend(el('p', 'note' + (t.bad ? ' bad' : ''), t.note)); if (t.old) a.prepend(el('p', 'note', (day(t.at) ? day(t.at) + '에 ' : '전에 ') + '받은 답입니다. 기준이 바뀌었을 수 있으면 새로 물어 주세요.')); c.append(a);
   if (t.err && !t.a) { const qk = [...solve(t.q), ...quick(t.q)].slice(0, 2), gm = guideFor(t).m.slice(0, 2); if (qk.length || gm.length) { const pre = el('div', 'pre'); pre.append(el('p', 'p', 'AI 없이 미리 정리해 둔 기준입니다'), ...qk.map(quickCard)); if (gm.length) pre.append(goLinks(gm)); a.append(pre, el('p', 'p pp', '질문과 가까운 원문')); } } // AI가 답하지 못한 날에도 정리해 둔 기준은 보여 준다
@@ -530,13 +556,13 @@ function help() {
   const w = el('section', 'src help'), sec = (t, ...l) => w.append(el('h3', '', t), ...l.map(x => { if (typeof x !== 'string') return x; const p = el('p'), i = x.indexOf(': '); if (i > 0 && i < 8) p.append(el('b', '', x.slice(0, i)), x.slice(i + 1)); else p.textContent = x; return p; }));
   sec('이렇게 씁니다', '찾아보기: 낱말을 적으면 바로 답이 나옵니다. ‘커피 20명’처럼 숫자를 함께 적으면 한도까지 계산합니다. 서류철을 열면 계산기와 필요한 서류가 있습니다.', '대화: 문장으로 물으면 AI가 두 문서를 읽고 쪽수와 함께 답합니다.', '예산표: 비목과 인원을 넣으면 추진계획서에 붙일 산출내역 표가 나옵니다.', '원문, 서식: 두 문서를 쪽 그림 그대로 보고, 서식 26개를 받습니다.' + (wide.matches ? ' 어느 화면에서든 / 글쇠를 누르면 찾기 칸으로 갑니다.' : ''));
   sec('도장의 뜻', ...Object.entries(VER).map(([k, v]) => { const p = el('p'); p.append(el('span', 'pv2 ' + v[0], k), v[2]); return p; }), (() => { const p = el('p'); p.append(el('span', 'pv2 calc2', '계산'), '적은 숫자로 한도를 계산한 값입니다'); return p; })());
-  sec('AI의 답은 초안입니다', '대화의 답은 AI가 쓴 초안이라 틀릴 수 있습니다. 결재 전에 쪽수를 눌러 원문을 확인하고, 답이 이상하면 답 아래의 ‘답이 이상해요’로 알려 주세요.', IN ? '찾아보기의 바로 답과 안내장, 예산표는 AI를 쓰지 않고 원문에서 미리 옮겨 둔 기준입니다.' : '무료 AI라 팀 전체가 하루에 받을 수 있는 답이 100개 남짓으로 정해져 있고, 오전 9시에 다시 채워집니다. 다 쓴 날에도 찾아보기의 바로 답과 안내장, 예산표, 지난 질문, 화면이 권하는 질문은 그대로 쓸 수 있습니다.', '화면이 권하는 질문 69개는 두 문서와 대조해 답을 미리 써 두었습니다. 누르면 기다리지 않고 바로 나옵니다.', '같은 질문을 두 주 안에 다시 하면 지난 답을 그대로 보여 줍니다. 새 답이 필요하면 ‘새로 묻기’를 누르세요.');
+  sec('AI의 답은 초안입니다', '대화의 답은 AI가 쓴 초안이라 틀릴 수 있습니다. 결재 전에 쪽수를 눌러 원문을 확인하고, 답이 이상하면 답 아래의 ‘답이 이상해요’로 알려 주세요.' + (IN ? '' : ' 신고는 ‘답이 이상해요’ 메뉴에 모이고, 맞는 내용을 적어 두면 같은 질문의 답 위에 모두에게 보입니다.') + '', IN ? '찾아보기의 바로 답과 안내장, 예산표는 AI를 쓰지 않고 원문에서 미리 옮겨 둔 기준입니다.' : '무료 AI라 팀 전체가 하루에 받을 수 있는 답이 100개 남짓으로 정해져 있고, 오전 9시에 다시 채워집니다. 다 쓴 날에도 찾아보기의 바로 답과 안내장, 예산표, 지난 질문, 화면이 권하는 질문은 그대로 쓸 수 있습니다.', '화면이 권하는 질문 69개는 두 문서와 대조해 답을 미리 써 두었습니다. 누르면 기다리지 않고 바로 나옵니다.', '같은 질문을 두 주 안에 다시 하면 지난 답을 그대로 보여 줍니다. 새 답이 필요하면 ‘새로 묻기’를 누르세요.');
   sec('이 기기에만 남는 것', '대화와 지난 질문, 예산표, 챙긴 서류 표시는 지금 쓰는 기기에만 남습니다. 다른 기기에서는 보이지 않고, 인터넷 사용 기록을 지우면 함께 지워집니다.', '이름, 주민등록번호, 계좌번호는 적지 마세요.');
   if (!IN) sec('휴대폰 홈 화면에 두기', '아이폰은 Safari의 공유 단추에서, 안드로이드는 Chrome 메뉴에서 ‘홈 화면에 추가’를 누르면 앱처럼 열립니다. 아이폰에서는 처음 한 번 팀 암호를 다시 넣습니다.');
   w.append(el('p', 'p', '기준 문서: ' + LONG.J + ' 80쪽, ' + LONG.G + ' 52쪽. 화면을 고친 날 2026.12.26.')); panel('mix', '도움말', [w]);
 }
 $('help').onclick = help;
-$('goBud').onclick = () => nav('budget'); $('reps').onclick = reportList; if (!window.Reports) $('reps').hidden = true;
+$('goBud').onclick = () => nav('budget'); $('reps').onclick = () => nav('fix'); if (!window.Reports) { $('reps').hidden = true; document.querySelector('.nav [data-v=fix]').remove(); }
 const EX = [['얼마까지 되나요', 0, ['외부 강사 특강 2시간이면 강사료는 얼마까지 되나요?', '학생 출장 때 식비와 교통비는 얼마인가요?']], ['써도 되나요', 1, ['참여율을 높이려고 커피 쿠폰을 나눠줘도 되나요?', '강의자료 PPT에 원고료를 줘도 되나요?']], ['어떻게 하나요', 2, ['1,500만 원짜리 실습 장비를 사려면 어떤 절차와 서류가 필요한가요?', '남은 사업비를 내년으로 이월할 수 있나요?']]];
 $('ex').append(...EX.map(([t, g, l]) => { const c = el('div', 'exc g' + g); c.append(el('h3', '', t), ...l.map(x => btn('', x, () => ask(x)))); return c; }));
 
@@ -546,6 +572,6 @@ $('ex').append(...EX.map(([t, g, l]) => { const c = el('div', 'exc g' + g); c.ap
   const [g] = await Promise.all([take('f/guide.enc').then(b => JSON.parse(new TextDecoder().decode(b))).catch(() => null), listed().catch(() => null)]); if (g) { GD = g.guides; META = g; BUD = makeBudget({ $, el, btn, won, store, GD, META, tag, S, src1, get, form, merged, stages, copy, nav }); findDraw(); } else $('rack').append(el('p', 'note bad', '안내장을 불러오지 못했습니다. 새로고침하거나 원문에서 찾아 주세요.'));
   findType(); const old = store.get(KEY, []); turns = (Array.isArray(old) ? old : []).filter(t => t && t.q && Array.isArray(t.src)).map(({ el, ...t }) => ({ ...t, src: t.src.filter(i => S.byId.has(i)) }));
   if (turns.length) { $('hello').hidden = true; turns.forEach(t => { draw(t); $('main').append(t.el); }); } pastDraw();
-  route();
+  route(); fixLoad().catch(() => 0);
 })();
 }

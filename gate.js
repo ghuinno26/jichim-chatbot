@@ -36,6 +36,7 @@
     ready: () => known().length > 0,
     join: async pass => { if (!pass || pass.length < 4) return false; for (const s of SPACES) { const c = await codeOf(s[1], pass); if (await read(c, 'info')) { set(ROOM, c); return true; } } return false; },
     add: o => { const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7), d = { ...o, id, ts: Date.now() }; return every((f, db, c) => f.setDoc(f.doc(db, 'rooms', c, col, id), d)); },
+    put: d => every((f, db, c) => f.setDoc(f.doc(db, 'rooms', c, col, d.id), d)),
     list: async () => { const m = new Map(); (await every((f, db, c) => f.getDocsFromServer(f.collection(db, 'rooms', c, col)))).forEach(s => s.forEach(d => m.set(d.id, { ...d.data(), id: d.id }))); return [...m.values()].sort((a, b) => b.ts - a.ts); },
     del: id => every((f, db, c) => f.deleteDoc(f.doc(db, 'rooms', c, col, id)))
   };
