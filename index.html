@@ -50,7 +50,7 @@ body:has(.app[hidden]):not(:has(.gate:not([hidden])))::before{content:"";positio
 <style>
 /* 찾아보기 */
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.14fr);grid-template-areas:"t s" "r e";gap:8px 40px;align-items:center;margin-bottom:20px}.hero h1{grid-area:t;font-size:clamp(32px,3.5vw,47px);line-height:1.18;letter-spacing:-.035em}#askF{grid-area:s}.hsub{grid-area:r;align-self:start;min-height:38px}.hhint{grid-area:e;align-self:start;min-height:38px;padding-left:8px}.hsub p{color:var(--muted);font-size:17px}
-.recent,.tries{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.recent>span,.tries>span{flex:none;font-size:14.5px;color:var(--muted);margin-right:4px}.tries button{min-height:36px;padding:0 13px;border-radius:18px;background:#E1E7FA;color:var(--accent-ink);font-size:15px;font-weight:500}.tries button:hover{background:#D3DCF8}.recent a{display:inline-flex;align-items:center;min-height:36px;padding:0 13px;border-radius:10px;background:var(--b);color:var(--k);font-size:15px;font-weight:600}.recent a:hover{background:var(--c)}.key{flex:none;align-self:center;display:none;min-width:26px;height:26px;margin-right:4px;border-radius:7px;border:1.5px solid var(--field);color:var(--muted);font:600 14px/23px var(--fb);text-align:center}@media(hover:hover) and (min-width:900px){.askbar:not(:focus-within) input:placeholder-shown~.key{display:block}}
+.recent,.tries{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.recent>span,.tries>span{flex:none;font-size:14.5px;color:var(--muted);margin-right:4px}.tries button{min-height:36px;padding:0 13px;border-radius:18px;background:#E1E7FA;color:var(--accent-ink);font-size:15px;font-weight:500}.tries button:hover{background:#D3DCF8}.recent a{display:inline-flex;align-items:center;min-height:36px;padding:0 13px;border-radius:10px;background:var(--b);color:var(--k);font-size:15px;font-weight:600}.recent a:hover{background:var(--c)}.slash{flex:none;align-self:center;display:none;min-width:26px;height:26px;margin-right:4px;border-radius:7px;border:1.5px solid var(--field);color:var(--muted);font:600 14px/23px var(--fb);text-align:center}@media(hover:hover) and (min-width:900px){.askbar:not(:focus-within) input:placeholder-shown~.slash{display:block}}
 @media(min-width:900px) and (max-width:1179px){.tries>span,.tries button:nth-of-type(n+4){display:none}}
 @media(max-width:899px){.hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"t" "s" "e" "r";gap:10px}.hsub,.hhint{min-height:0}.hhint{padding-left:2px}}
 .askbar{display:flex;gap:8px;padding:7px;border-radius:18px;background:var(--paper);box-shadow:var(--sh)}.askbar input{flex:1;height:52px;padding:0 16px;border:0;border-radius:12px;background:none;font-size:17px}.askbar input:focus-visible{outline:0}.askbar:focus-within{box-shadow:var(--sh),0 0 0 3px var(--accent)}.askbar .btn{min-height:52px;padding:0 24px;font-size:16.5px;font-weight:700}
@@ -181,7 +181,7 @@ body:has(.app[hidden]):not(:has(.gate:not([hidden])))::before{content:"";positio
   <main class="page find-v" id="find" hidden>
     <div class="hero">
       <h1>무엇에 쓰는 돈인가요?</h1>
-      <form id="askF"><div class="askbar"><input id="ask" type="text" enterkeyhint="search" autocomplete="off" aria-label="낱말이나 질문" placeholder="낱말이나 질문을 적어 보세요"><button class="clr" id="askX" type="button" aria-label="적은 말 지우기" hidden><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4l10 10M14 4L4 14"/></svg></button><kbd class="key" aria-hidden="true" title="어느 화면에서든 / 를 누르면 여기로 옵니다">/</kbd><button class="btn" type="submit">묻기</button></div></form>
+      <form id="askF"><div class="askbar"><input id="ask" type="text" enterkeyhint="search" autocomplete="off" aria-label="낱말이나 질문" placeholder="낱말이나 질문을 적어 보세요"><button class="clr" id="askX" type="button" aria-label="적은 말 지우기" hidden><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4l10 10M14 4L4 14"/></svg></button><kbd class="slash" aria-hidden="true" title="어느 화면에서든 / 를 누르면 여기로 옵니다">/</kbd><button class="btn" type="submit">묻기</button></div></form>
       <div class="hsub" id="hsub"><p>서류철을 열면 한도와 필요한 서류가 바로 나옵니다.</p></div>
       <div class="hhint"><div class="tries" id="tries"></div><p id="askH" aria-live="polite"></p></div>
     </div>
@@ -220,9 +220,9 @@ body:has(.app[hidden]):not(:has(.gate:not([hidden])))::before{content:"";positio
 </div>
 </div>
 <script src="search.js?v=3"></script>
-<script src="gate.js?v=14"></script>
+<script src="gate.js?v=15"></script>
 <script src="ai.js?v=10"></script>
 <script src="budget.js?v=4"></script>
-<script src="app.js?v=24"></script>
+<script src="app.js?v=25"></script>
 </body>
 </html>
