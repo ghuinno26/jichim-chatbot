@@ -135,7 +135,7 @@
       const main = [...G, ...J].filter(x => x.s > top * .18).sort((a, b) => b.s - a.s);
       if (lean) {
         // 개수보다 글자 수로 자른다: 부적정 사례처럼 짧지만 중요한 원문은 자리를 거의 차지하지 않는다. 넘치는 원문은 건너뛰고 더 짧은 것을 본다.
-        const size = d => d.x.length + d.t.length + 30, cap = lean.cap || 5000, max = lean.max || 20; let used = 0;
+        const size = d => d.x.length + d.t.length + 30, cap = lean.cap || 6000, max = lean.max || 20; let used = 0;
         const put = (d, must) => { if (!d || seen.has(d.id) || (!must && (out.length >= max || used + size(d) > cap))) return; seen.add(d.id); out.push(d); used += size(d); };
         main.slice(0, 3).forEach(x => put(x.d, true));
         (lean.must || []).forEach(i => put(byId.get(i), true));

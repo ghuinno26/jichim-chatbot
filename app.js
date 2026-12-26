@@ -476,9 +476,9 @@ const ERR = {
   daily: '오늘 쓸 수 있는 무료 AI 답변을 다 썼습니다. 내일 오전 9시에 다시 채워집니다. 관련 원문과 안내장은 계속 볼 수 있습니다.', busy: 'AI가 붐벼 답하지 못했습니다. 잠시 뒤 다시 묻거나 아래 원문을 확인하세요.', net: '인터넷 연결이 끊겨 답을 받지 못했습니다. 다시 물어 주세요.', fail: 'AI 답변을 받지 못했습니다. 아래 원문을 확인하거나 다시 물어 주세요.', cancelled: '답변을 멈췄습니다.', none: '이 화면에서는 AI 답변을 쓸 수 없어 관련 원문만 보여 드립니다.'
 };
 const src4 = d => `<<${d.id} | ${LONG[d.d]} ${d.p}쪽 | ${d.t}>>\n${d.x.replace(/␤/g, ' / ')}`;
-function prompt(q, ds, own) {
+function prompt(q, ds, own, lean) {
   const known = [...solve(q), ...quick(q)].filter(x => x.s.length).map(x => `- ${x.n}: ${x.v}. ${x.t} ${x.s.map(i => '[[' + i + ']]').join(' ')}`).join('\n');
-  const out = [{ role: 'user', content: RULES }]; turns.filter(t => t.a && !t.bad).slice(LEAN ? -2 : -3).forEach(t => out.push({ role: 'user', content: '(앞선 질문) ' + t.q }, { role: 'assistant', content: t.a.slice(0, LEAN ? 900 : 2500) }));
+  const out = [{ role: 'user', content: RULES }]; turns.filter(t => t.a && !t.bad).slice(lean ? -2 : -3).forEach(t => out.push({ role: 'user', content: '(앞선 질문) ' + t.q }, { role: 'assistant', content: t.a.slice(0, lean ? 900 : 2500) }));
   out.push({ role: 'user', content: `[원문 — 질문과 관련 있어 보여 미리 찾아 둔 것]\n${ds.map(src4).join('\n\n')}\n\n${known ? '[사람이 원문에서 확인해 둔 기준 — 질문이 이 항목을 묻는 것이면 판정과 내용을 여기에 맞추고, 다른 것을 묻는 질문이면 무시할 것]\n' + known + '\n\n' : ''}${own ? '[화면] 이 답 아래에 필요한 서류 목록이 따로 나옵니다. 질문이 서류를 묻는 것이 아니면 답에 필요 서류를 적지 마세요.\n\n' : ''}[오늘] ${new Date().toLocaleDateString('ko-KR')}\n[질문]\n${q}` }); return out;
 }
 const idle = () => { $('main').removeAttribute('aria-busy'); $('go').textContent = AI ? '묻기' : '원문 찾기'; $('find2').disabled = false; };
@@ -488,19 +488,23 @@ function backed(s, src) {
   return s.split('\n').map(l => { const ids = cited(l), A = [...amts(l.replace(TOK, ''))].filter(a => a >= 1000); if (!ids.length || !A.length || ids.some(i => A.some(a => won(S.byId.get(i)).has(a)))) return l;
     const W = words(l), best = src.map(i => S.byId.get(i)).filter(d => d && A.some(a => won(d).has(a))).map(d => [d.id, W.filter(w => d.x.includes(w)).length]).filter(x => x[1]).sort((a, b) => b[1] - a[1])[0]; return best ? l.trimEnd() + ' [[' + best[0] + ']]' : l; }).join('\n');
 }
-// 시험 중: 주소에 ?lean=1 을 붙이면 AI에 보내는 원문을 줄인다(무료 AI 한도 아끼기). lmax, lcap으로 개수와 글자 수를 바꿔 볼 수 있다.
-const LEAN = /[?&]lean=1\b/.test(location.search) ? { max: +(location.search.match(/[?&]lmax=(\d+)/) || [])[1] || 20, cap: +(location.search.match(/[?&]lcap=(\d+)/) || [])[1] || 5000 } : null;
+// 무료 AI 한도 아끼기(웹사이트만): 직접 적은 질문은 AI에 보내는 원문을 줄인다. 화면이 권하는 질문은 답을 확인해 둔 예전 방식 그대로 보낸다.
+// 2026-12-26 실제 화면 시험: 답 하나 91 → 54 neuron. 질문 22개의 결론이 모두 맞았다(글자 수 5000에서는 1개가 틀려 6000으로 정함).
+// 주소에 ?lean=1 을 붙이면 모든 질문을 줄이고, ?lean=0 이면 끈다. &lcap= 으로 글자 수를 바꿔 볼 수 있다.
+const LQ = location.search, LEAN = IN || /[?&]lean=0\b/.test(LQ) ? null : { max: +(LQ.match(/[?&]lmax=(\d+)/) || [])[1] || 20, cap: +(LQ.match(/[?&]lcap=(\d+)/) || [])[1] || 6000, all: /[?&]lean=1\b/.test(LQ) };
+let SUG = null;
+const leanFor = q => { if (!LEAN) return null; if (LEAN.all) return LEAN; SUG = SUG || new Set([...EX.flatMap(e => e[2]), ...GD.flatMap(g => g.ask || [])].map(flat)); return SUG.has(flat(q)) ? null : LEAN; };
 async function ask(q, only = !AI, gid, fresh) {
   q = q.trim().slice(0, 1500); if (!q || busy || !S) return; at.chat = { q: '', y: 0 }; nav('chat'); if (view !== 'chat') route(); // 주소가 바뀌기를 기다리지 않는다
   if (!only && !fresh && q.length > 9) { const k = flat(q), o = hist().find(t => !t.fu && flat(t.q) === k && Date.now() - (t.at || 0) < 14 * 864e5); if (o) { $('in').value = ''; size(); return reopen(o); } } // 두 주 안에 같은 질문으로 받은 답이 있으면 그대로 보여 준다
   $('hello').hidden = true; $('new').hidden = false; $('in').value = ''; size(); if (!wide.matches && document.activeElement) document.activeElement.blur();
-  const prev = turns.length ? turns[turns.length - 1].q : '', gf = guideFor({ q, gid }), ds = LEAN ? S.pick(q, prev, 0, { ...LEAN, must: [...[...solve(q), ...quick(q)].slice(0, 2).flatMap(x => x.s), ...((gf.g && gf.g.src) || [])] }) : S.pick(q, prev), kd = (quick(q)[0] || { s: [] }).s.map(i => S.byId.get(i)).filter(d => d && !ds.includes(d)), t = { q, a: '', src: (ds.push(...kd), ds.map(d => d.id)), only: !!only, gid, at: Date.now(), fu: turns.length ? 1 : 0 };
+  const prev = turns.length ? turns[turns.length - 1].q : '', gf = guideFor({ q, gid }), lean = leanFor(q), ds = lean ? S.pick(q, prev, 0, { ...lean, must: [...[...solve(q), ...quick(q)].slice(0, 2).flatMap(x => x.s), ...((gf.g && gf.g.src) || [])] }) : S.pick(q, prev), kd = (quick(q)[0] || { s: [] }).s.map(i => S.byId.get(i)).filter(d => d && !ds.includes(d)), t = { q, a: '', src: (ds.push(...kd), ds.map(d => d.id)), only: !!only, gid, at: Date.now(), fu: turns.length ? 1 : 0 };
   if (only) { t.src = S.rank(q, 8).map(d => d.id); t.note = t.src.length ? '질문과 가까운 원문입니다. 누르면 전문이 열립니다.' : '맞는 원문을 찾지 못했습니다. 다른 낱말로 찾아 보세요.'; turns.push(t); draw(t); $('main').append(t.el); top(t); save(); return; }
   t.el = el('article', 'turn'); const c = el('div', 'ans'), a = el('div', 'a'), w = el('div', 'wait', `관련 원문 ${ds.length}곳을 찾아 읽고 있습니다. 보통 5초에서 30초쯤 걸립니다.`), late = setTimeout(() => { w.textContent = '답이 평소보다 늦습니다. 1분 넘게 걸리기도 합니다.'; }, 30000), pre = el('div', 'pre'), m = el('div'); const qk = [...solve(q), ...quick(q)].slice(0, 1), gm = guideFor(t).m.slice(0, 2); pre.append(el('p', 'p', '기다리는 동안 먼저 볼 수 있습니다'), ...qk.map(quickCard)); if (gm.length) pre.append(goLinks(gm)); pre.append(foundList(t.src.slice(0, 4))); a.append(w, pre, m); c.append(a); t.el.append(el('div', 'q', q), c); $('main').append(t.el); top(t);
   const ctl = busy = new AbortController(), my = gen; $('main').setAttribute('aria-busy', 'true'); $('go').textContent = '멈춤'; $('find2').disabled = true;
   try {
     const fn = await Promise.race([claude.use('sample'), new Promise(r => setTimeout(() => r(null), 15000))]); if (!fn) throw { code: 'none' };
-    const r = await fn(prompt(q, ds, !!guideFor(t).set), { ...(IN ? { cache: false } : {}), signal: ctl.signal, onText: ({ text }) => { w.hidden = pre.hidden = true; fill(m, text, true); const b = m.querySelector('.ban'), o = c.querySelector(':scope>.ban'); if (o) o.remove(); if (b) c.prepend(b); } }); t.a = backed(r.text, t.src); if (r.truncated) t.note = '답이 길어 중간에 끊겼습니다. 질문을 나누어 다시 물어 주세요.';
+    const r = await fn(prompt(q, ds, !!guideFor(t).set, lean), { ...(IN ? { cache: false } : {}), signal: ctl.signal, onText: ({ text }) => { w.hidden = pre.hidden = true; fill(m, text, true); const b = m.querySelector('.ban'), o = c.querySelector(':scope>.ban'); if (o) o.remove(); if (b) c.prepend(b); } }); t.a = backed(r.text, t.src); if (r.truncated) t.note = '답이 길어 중간에 끊겼습니다. 질문을 나누어 다시 물어 주세요.';
   } catch (e) { const k = (e && e.code) || 'x'; if (!(e && e.code)) console.error(e); t.a = (e && e.text) || ''; t.err = 1; t.note = ERR[k] || '답변을 받지 못했습니다. 잠시 뒤 다시 물어 주세요.'; t.bad = !['none', 'cancelled', 'not_granted', 'sampling_disabled'].includes(k); t.list = k !== 'cancelled' || !t.a; if (['none', 'not_granted', 'sampling_disabled'].includes(k)) t.only = true; }
   clearTimeout(late); if (busy === ctl) busy = null; if (my !== gen) return; idle(); turns.push(t); draw(t); save();
   const f = cited(t.a)[0]; if (wide.matches && view === 'chat') { if (f && !t.bad) { const d = S.byId.get(f); show([d], DOC[d.d][0], t.a, true); } else shut(); } // 넓은 화면에서는 근거를 옆에 바로 연다
@@ -519,7 +523,7 @@ function help() {
   const w = el('section', 'src help'), sec = (t, ...l) => w.append(el('h3', '', t), ...l.map(x => { if (typeof x !== 'string') return x; const p = el('p'), i = x.indexOf(': '); if (i > 0 && i < 8) p.append(el('b', '', x.slice(0, i)), x.slice(i + 1)); else p.textContent = x; return p; }));
   sec('이렇게 씁니다', '찾아보기: 낱말을 적으면 바로 답이 나옵니다. ‘커피 20명’처럼 숫자를 함께 적으면 한도까지 계산합니다. 서류철을 열면 계산기와 필요한 서류가 있습니다.', '대화: 문장으로 물으면 AI가 두 문서를 읽고 쪽수와 함께 답합니다.', '예산표: 비목과 인원을 넣으면 추진계획서에 붙일 산출내역 표가 나옵니다.', '원문, 서식: 두 문서를 쪽 그림 그대로 보고, 서식 26개를 받습니다.' + (wide.matches ? ' 어느 화면에서든 / 글쇠를 누르면 찾기 칸으로 갑니다.' : ''));
   sec('도장의 뜻', ...Object.entries(VER).map(([k, v]) => { const p = el('p'); p.append(el('span', 'pv2 ' + v[0], k), v[2]); return p; }), (() => { const p = el('p'); p.append(el('span', 'pv2 calc2', '계산'), '적은 숫자로 한도를 계산한 값입니다'); return p; })());
-  sec('AI의 답은 초안입니다', '대화의 답은 AI가 쓴 초안이라 틀릴 수 있습니다. 결재 전에 쪽수를 눌러 원문을 확인하고, 답이 이상하면 답 아래의 ‘답이 이상해요’로 알려 주세요.', IN ? '찾아보기의 바로 답과 안내장, 예산표는 AI를 쓰지 않고 사람이 원문에서 옮겨 둔 기준입니다.' : '무료 AI라 팀 전체가 하루에 받을 수 있는 답이 수십 개로 정해져 있고, 오전 9시에 다시 채워집니다. 다 쓴 날에도 찾아보기의 바로 답과 안내장, 예산표, 지난 질문은 그대로 쓸 수 있습니다.', '같은 질문을 두 주 안에 다시 하면 지난 답을 그대로 보여 줍니다. 새 답이 필요하면 ‘새로 묻기’를 누르세요.');
+  sec('AI의 답은 초안입니다', '대화의 답은 AI가 쓴 초안이라 틀릴 수 있습니다. 결재 전에 쪽수를 눌러 원문을 확인하고, 답이 이상하면 답 아래의 ‘답이 이상해요’로 알려 주세요.', IN ? '찾아보기의 바로 답과 안내장, 예산표는 AI를 쓰지 않고 사람이 원문에서 옮겨 둔 기준입니다.' : '무료 AI라 팀 전체가 하루에 받을 수 있는 답이 100개 남짓으로 정해져 있고, 오전 9시에 다시 채워집니다. 다 쓴 날에도 찾아보기의 바로 답과 안내장, 예산표, 지난 질문은 그대로 쓸 수 있습니다.', '같은 질문을 두 주 안에 다시 하면 지난 답을 그대로 보여 줍니다. 새 답이 필요하면 ‘새로 묻기’를 누르세요.');
   sec('이 기기에만 남는 것', '대화와 지난 질문, 예산표, 챙긴 서류 표시는 지금 쓰는 기기에만 남습니다. 다른 기기에서는 보이지 않고, 인터넷 사용 기록을 지우면 함께 지워집니다.', '이름, 주민등록번호, 계좌번호는 적지 마세요.');
   if (!IN) sec('휴대폰 홈 화면에 두기', '아이폰은 Safari의 공유 단추에서, 안드로이드는 Chrome 메뉴에서 ‘홈 화면에 추가’를 누르면 앱처럼 열립니다. 아이폰에서는 처음 한 번 팀 암호를 다시 넣습니다.');
   w.append(el('p', 'p', '기준 문서: ' + LONG.J + ' 80쪽, ' + LONG.G + ' 52쪽. 화면을 고친 날 2026.12.25.')); panel('mix', '도움말', [w]);
